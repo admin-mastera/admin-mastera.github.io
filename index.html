@@ -477,6 +477,14 @@ body:not([data-view="agents"]) .agents { display: none; }
 .agent-watch .btn { justify-self: start; }
 .agent-card .agent-new { margin-inline-start: 6px; color: var(--agent-gold); }
 #agentKnowledge { resize: vertical; }
+.knowledge-guide { display: grid; gap: 6px; }
+#knowledgeTitle { scroll-margin-top: 12px; }
+.knowledge-guide details { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.knowledge-guide summary { padding: 11px 12px; cursor: pointer; font-weight: 650; }
+.knowledge-guide details p { padding: 0 12px 12px; margin: 0; font-size: 14px; }
+.knowledge-notes { display: grid; gap: 9px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.knowledge-notes h4, .knowledge-notes p { margin: 0; }
+.knowledge-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 @media (max-width: 480px) {
   .card > summary { padding: 14px 16px; }
   .card-body { padding: 0 16px 16px; }
@@ -998,14 +1006,38 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     </label>
   </section>
   <section class="settings-group" id="knowledgeGroup" aria-labelledby="knowledgeTitle">
-    <h3 class="setting-heading" id="knowledgeTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-agents"/></svg>База знаний</h3>
-    <div class="fld">
-      <label for="agentKnowledge">Услуги, расценки и условия работы</label>
-      <textarea id="agentKnowledge" rows="4" maxlength="6000" aria-describedby="knowledgeHint"></textarea>
-      <p class="hint" id="knowledgeHint">Хранится в этом профиле. Поиску доступны только поля поисковой формы.</p>
+    <h3 class="setting-heading" id="knowledgeTitle" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-agents"/></svg>База знаний</h3>
+    <div class="knowledge-guide">
+      <details name="knowledge-guide" open>
+        <summary>Как создать и сохранить акт</summary>
+        <p>На главной заполните данные заказчика, адрес и список работ. Для каждой услуги укажите количество, единицу измерения и цену. Нажмите «Сохранить акт» в разделе итогов. Сохранённый акт появится во вкладке с иконкой документа. После подтверждения он переместится в архив.</p>
+      </details>
+      <details name="knowledge-guide">
+        <summary>Как скачать и отправить PDF</summary>
+        <p>Откройте акт и нажмите «Скачать или отправить PDF». Выберите «Отправить только PDF», если эта кнопка доступна. Можно также скачать файл и прикрепить его как документ в нужном чате.</p>
+      </details>
+      <details name="knowledge-guide">
+        <summary>Где хранятся профили и акты</summary>
+        <p>Каждый пользователь задаёт свой код при первом входе. Акты, настройки и личные записи хранятся в зашифрованном виде в этом браузере отдельно для каждого профиля. При открытии сайта в другом браузере или на другом устройстве там будет отдельное хранилище.</p>
+      </details>
+      <details name="knowledge-guide">
+        <summary>Как агенты находят результаты</summary>
+        <p>Выберите, кого ищете, и укажите город и вид работ. Приложение подберёт открытые тендеры или подрядчиков по опубликованным данным. У каждой карточки есть ссылка на источник. Если включить автопоиск, приложение проверяет сохранённый запрос каждые 15 минут, пока оно активно, и отмечает новые результаты.</p>
+      </details>
     </div>
-    <button type="button" class="btn" id="saveKnowledge">Сохранить базу знаний</button>
-    <div class="settings-status" id="knowledgeStatus" role="status"></div>
+    <section class="knowledge-notes" aria-labelledby="knowledgeAiTitle">
+      <h4 id="knowledgeAiTitle">Моя база знаний для ИИ</h4>
+      <p class="hint" id="knowledgeHint">Запишите свои услуги, расценки и условия работы. Записи сохраняются в вашем профиле. Кнопка «Копировать для ИИ» копирует только этот текст, чтобы вы могли вставить его в выбранный чат.</p>
+      <div class="fld">
+        <label for="agentKnowledge">Услуги, расценки и условия работы</label>
+        <textarea id="agentKnowledge" rows="4" maxlength="6000" aria-describedby="knowledgeHint"></textarea>
+      </div>
+      <div class="knowledge-actions">
+        <button type="button" class="btn" id="saveKnowledge">Сохранить базу знаний</button>
+        <button type="button" class="btn" id="copyKnowledge">Копировать для ИИ</button>
+      </div>
+      <div class="settings-status" id="knowledgeStatus" role="status"></div>
+    </section>
   </section>
   <div class="settings-actions">
     <button type="button" class="btn" id="btnUpdate">Обновить сайт</button>
@@ -2652,8 +2684,26 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   $('navSettings').addEventListener('click', openSettings);
   $('openKnowledge').addEventListener('click', function () {
     openSettings();
-    $('knowledgeGroup').scrollIntoView({block: 'nearest'});
-    $('agentKnowledge').focus({preventScroll: true});
+    $('knowledgeTitle').scrollIntoView({block: 'start'});
+    $('knowledgeTitle').focus({preventScroll: true});
+  });
+  $('copyKnowledge').addEventListener('click', async function () {
+    var note = $('agentKnowledge'), text = note.value.trim(), session = activeProfile;
+    if (!session) return;
+    if (!text) {
+      $('knowledgeStatus').textContent = t('Добавьте записи для копирования.');
+      note.focus();
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      if (session === activeProfile) $('knowledgeStatus').textContent = t('Записи скопированы.');
+    } catch (error) {
+      if (session !== activeProfile || !settings.open) return;
+      note.focus();
+      note.select();
+      $('knowledgeStatus').textContent = t('Записи выделены. Скопируйте их вручную.');
+    }
   });
   $('saveKnowledge').addEventListener('click', async function () {
     var button = this, session = activeProfile;
