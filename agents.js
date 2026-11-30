@@ -1,6 +1,7 @@
 (function () {
   'use strict';
 
+  const filterVersion = 2;
   const cities = new Map([
     ['москва', ['Москва', 'RU', '77', 'moskva']],
     ['санкт-петербург', ['Санкт-Петербург', 'RU', '78', 'sankt-peterburg']],
@@ -34,6 +35,7 @@
   const workers = /разнорабоч|подсобн[а-яё]* рабоч|рабочи[йе] без опыта/iu;
   const project = /крупн[а-яё]* (?:строительн[а-яё]* )?(?:объект|проект|стройк)|(?:строительств[а-яё]*|реконструкц[а-яё]*)\s+[^.]{0,35}(?:жил[а-яё]* комплекс|многоквартирн[а-яё]* дом|промышленн[а-яё]* объект|завод|метро|мост|тоннел|аэропорт|магистрал|логистическ[а-яё]* комплекс|больниц)|генподряд|монолитн[а-яё]* работы|бригада[^.]{0,35}(?:монолит|арматур|бетон|строитель)|капитальн[а-яё]* строительств/iu;
   const offsiteWork = /работа\s+(?:вахт[а-яё]*\s+)?(?:в|на)\s+(?:другом регион|другом город|территории других|объектах по всей)/iu;
+  const military = /(?:^|[^а-яё])(?:(?:сво|днр|лнр|вдв)(?:$|[^а-яё])|окоп|блиндаж|фортификац)|работа\s+тыл|тылов[а-яё]*\s+(?:част|объект|служб)|военн[а-яё]*\s+(?:служб|контракт|част|объект)|вооруженн[а-яё]*\s+сил/iu;
 
   function normal(value) {
     return String(value || '').toLocaleLowerCase('ru').trim().replace(/ё/g, 'е').replace(/[‐‑–]/g, '-').replace(/\s+/g, ' ');
@@ -137,11 +139,14 @@
     if (!/[а-яёғӣқӯҳаҷ]/iu.test(title) || !/^https:\/\/trudvsem\.ru\/vacancy\/card\/[^/]+\/[^/]+$/u.test(href)) return null;
     const address = localAddress(vacancy, location.name);
     if (!address) return null;
+    const namedCities = [...title.matchAll(/(?:^|[\s(])(?:г\.\s*|(?:г|город)\s+)([а-яё]+(?:[ -][а-яё]+){0,2})(?=$|[),.])/giu)];
+    if (namedCities.some(match => cityName(match[1]) !== cityName(location.name))) return null;
     const workMode = normal(vacancy.schedule) + ' ' + normal(vacancy.workPlaceType);
     if (/вахт|дистанц|удален/iu.test(workMode)) return null;
     const duty = normal(vacancy.duty).replace(/<[^>]+>/gu, ' ');
     if (offsiteWork.test(duty)) return null;
     const description = title + ' ' + duty;
+    if (military.test(description)) return null;
     const large = project.test(description);
     if (role === 'projects' && !large) return null;
     if (role === 'workers' && !workers.test(title)) return null;
@@ -184,12 +189,12 @@
     const links = marketLinks(location, role, work, language);
     if (location.code !== 'RU') return {location, items: [], links, source: null};
     try {
-      return {location, items: await vacancies(location, role, work, signal), links, source: 'trudvsem'};
+      return {location, items: await vacancies(location, role, work, signal), links, source: 'trudvsem', filterVersion};
     } catch (error) {
       if (signal.aborted) throw error;
       return {location, items: [], links, source: 'trudvsem', unavailable: true};
     }
   }
 
-  window.actAgentSearch = {search, marketLinks};
+  window.actAgentSearch = {search, marketLinks, filterVersion};
 })();

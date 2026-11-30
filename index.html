@@ -459,8 +459,9 @@ body:not([data-view="agents"]) .agents { display: none; }
 .agent-form input::placeholder { color: var(--agent-muted); }
 .agent-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .agent-actions .btn, .agent-card .btn { min-height: 44px; border-color: #496480; background: #16273c; color: var(--agent-ink); }
+.agent-actions .btn { max-width: 100%; white-space: normal; text-align: center; }
 .agent-actions .primary { flex: 1 1 auto; border-color: #ffcc79; background: var(--agent-gold); color: #231909; }
-.agent-results { display: grid; gap: 10px; min-width: 0; scroll-margin-top: 12px; }
+.agent-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; scroll-margin-top: 12px; }
 .agent-results h3, .agent-card h4 { margin: 0; overflow-wrap: anywhere; }
 .agent-results p { margin: 0; color: var(--agent-muted); overflow-wrap: anywhere; }
 .agent-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; }
@@ -704,8 +705,8 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
 </style>
 <script src="welcome.js" defer></script>
 <script src="vault.js"></script>
-<script src="locale.js"></script>
-<script src="agents.js"></script>
+<script src="locale.js?v=21"></script>
+<script src="agents.js?v=21"></script>
 </head>
 <body class="access-locked">
 <canvas id="welcomeScene" class="welcome-scene" aria-hidden="true"></canvas>
@@ -820,8 +821,8 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     <section class="agent-results" id="agentResults" aria-labelledby="agentResultsTitle" hidden>
       <h3 id="agentResultsTitle" tabindex="-1">Результаты</h3>
       <p id="agentStatus" role="status"></p>
-      <div class="agent-list" id="agentList"></div>
       <div class="agent-actions" id="agentMarketLinks" hidden></div>
+      <div class="agent-list" id="agentList"></div>
       <p class="agent-attribution" id="agentAttribution" hidden></p>
     </section>
   </section>
@@ -2008,6 +2009,10 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       $('agentTrade').value = query.trade;
       if (Object.hasOwn(agentRoles, query.role)) {
         $('agentRole').value = query.role;
+        if (workspace.agentWatch.result && workspace.agentWatch.result.filterVersion !== window.actAgentSearch.filterVersion) {
+          Object.assign(workspace.agentWatch, {result: null, attemptedAt: 0, checkedAt: 0, seen: [], newIds: []});
+          queueProfileWrite();
+        }
         showWatchedAgentResults();
       } else {
         workspace.agentWatch = null;
