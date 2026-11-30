@@ -1,124 +1,195 @@
 (function () {
   'use strict';
 
-  const trades = [
-    [/плит|кафел|кошин|til(e|er|ing)/iu, 'tiler', /плит|кафел|кошин|tile|tiling/iu, 'Плиточные работы'],
-    [/сантех|обтаъмин|plumb/iu, 'plumber', /сантех|plumb|water supply|sewer/iu, 'Сантехника'],
-    [/электр|барқ|electr/iu, 'electrician', /электр|барқ|electr|wiring/iu, 'Электромонтаж'],
-    [/маляр|покрас|рангубор|paint/iu, 'painter', /маляр|покрас|рангубор|paint/iu, 'Малярные работы'],
-    [/кровл|крыш|боми|roof/iu, 'roofer', /кровл|крыш|roof/iu, 'Кровельные работы'],
-    [/столяр|плотни|дуред|carpent/iu, 'carpenter', /столяр|плотни|carpent|joinery/iu, 'Столярные работы'],
-    [/полы|полов|фарш|floor/iu, 'floorer', /полы|полов|фарш|floor/iu, 'Устройство полов'],
-    [/ремонт|отделк|таъмир|repair|renovat/iu, 'handicraft', /ремонт|отделк|таъмир|repair|renovat|rehabilitat/iu, 'Ремонт и отделка']
-  ];
-  const construction = /строит|сохтмон|construction|civil works|building works|renovat|ремонт|rehabilitat/iu;
+  const cities = new Map([
+    ['москва', ['Москва', 'RU', '77', 'moskva']],
+    ['санкт-петербург', ['Санкт-Петербург', 'RU', '78', 'sankt-peterburg']],
+    ['новосибирск', ['Новосибирск', 'RU', '54', 'novosibirsk']],
+    ['екатеринбург', ['Екатеринбург', 'RU', '66', 'ekaterinburg']],
+    ['казань', ['Казань', 'RU', '16', 'kazan']],
+    ['нижний новгород', ['Нижний Новгород', 'RU', '52', 'nizhniy_novgorod']],
+    ['челябинск', ['Челябинск', 'RU', '74', 'chelyabinsk']],
+    ['красноярск', ['Красноярск', 'RU', '24', 'krasnoyarsk']],
+    ['самара', ['Самара', 'RU', '63', 'samara']],
+    ['уфа', ['Уфа', 'RU', '02', 'ufa']],
+    ['ростов-на-дону', ['Ростов-на-Дону', 'RU', '61', 'rostov-na-donu']],
+    ['омск', ['Омск', 'RU', '55', 'omsk']],
+    ['краснодар', ['Краснодар', 'RU', '23', 'krasnodar']],
+    ['воронеж', ['Воронеж', 'RU', '36', 'voronezh']],
+    ['пермь', ['Пермь', 'RU', '59', 'perm']],
+    ['сочи', ['Сочи', 'RU', '23', 'sochi']],
+    ['владивосток', ['Владивосток', 'RU', '25', 'vladivostok']],
+    ['иркутск', ['Иркутск', 'RU', '38', 'irkutsk']],
+    ['тюмень', ['Тюмень', 'RU', '72', 'tyumen']],
+    ['волгоград', ['Волгоград', 'RU', '34', 'volgograd']],
+    ['душанбе', ['Душанбе', 'TJ', '', 'dushanbe']]
+  ]);
+  const aliases = new Map([['moscow', 'москва'], ['спб', 'санкт-петербург'], ['saint petersburg', 'санкт-петербург'], ['dushanbe', 'душанбе']]);
+  const tradeTerms = new Map([
+    ['сохтмон', 'строительство'], ['таъмир', 'ремонт'], ['кошинкорӣ', 'плиточник'],
+    ['насби кошин', 'плиточник'], ['сантехникӣ', 'сантехник'], ['барқчӣ', 'электрик'],
+    ['коргари ёрирасон', 'разнорабочий'], ['укладка плитки', 'плиточник']
+  ]);
   const geocoded = new Map();
+  const workers = /разнорабоч|подсобн[а-яё]* рабоч|рабочи[йе] без опыта/iu;
+  const project = /крупн[а-яё]* (?:строительн[а-яё]* )?(?:объект|проект|стройк)|(?:строительств[а-яё]*|реконструкц[а-яё]*)\s+[^.]{0,35}(?:жил[а-яё]* комплекс|многоквартирн[а-яё]* дом|промышленн[а-яё]* объект|завод|метро|мост|тоннел|аэропорт|магистрал|логистическ[а-яё]* комплекс|больниц)|генподряд|монолитн[а-яё]* работы|бригада[^.]{0,35}(?:монолит|арматур|бетон|строитель)|капитальн[а-яё]* строительств/iu;
+  const offsiteWork = /работа\s+(?:вахт[а-яё]*\s+)?(?:в|на)\s+(?:другом регион|другом город|территории других|объектах по всей)/iu;
 
-  async function json(url, signal) {
-    const response = await fetch(url, {signal, credentials: 'omit', referrerPolicy: 'no-referrer'});
-    if (!response.ok) throw new Error('Source request failed');
-    return response.json();
+  function normal(value) {
+    return String(value || '').toLocaleLowerCase('ru').trim().replace(/ё/g, 'е').replace(/[‐‑–]/g, '-').replace(/\s+/g, ' ');
+  }
+
+  function cityName(value) {
+    return normal(value).replace(/^(?:город|г\.?|шаҳри)\s+/u, '');
+  }
+
+  function knownCity(key) {
+    const entry = cities.get(aliases.get(key) || key);
+    if (!entry) return null;
+    const [name, code, region, slug] = entry;
+    return {name, code, region, slug};
+  }
+
+  async function fetchJson(url, signal) {
+    const request = new AbortController();
+    const cancel = () => request.abort();
+    if (signal.aborted) cancel();
+    else signal.addEventListener('abort', cancel, {once: true});
+    const timeout = setTimeout(cancel, 12000);
+    try {
+      const response = await fetch(url, {signal: request.signal, credentials: 'omit', referrerPolicy: 'no-referrer'});
+      if (!response.ok) throw new Error('Source request failed');
+      return await response.json();
+    } finally {
+      clearTimeout(timeout);
+      signal.removeEventListener('abort', cancel);
+    }
   }
 
   async function locate(city, signal) {
-    const key = city.toLocaleLowerCase();
+    const key = cityName(city);
     if (geocoded.has(key)) return geocoded.get(key);
+    const known = knownCity(key);
+    if (known) return known;
     const url = new URL('https://photon.komoot.io/api/');
     url.searchParams.set('q', city);
-    url.searchParams.set('limit', '1');
-    ['city', 'district', 'locality'].forEach(layer => url.searchParams.append('layer', layer));
-    const data = await json(url, signal);
-    const place = data.features?.[0];
-    if (!place) return null;
-    const [longitude, latitude] = place.geometry?.coordinates || [];
-    const {name, city: parent, country, countrycode} = place.properties || {};
-    if (!/^[A-Z]{2}$/u.test(countrycode) || !Number.isFinite(latitude) || !Number.isFinite(longitude) ||
-        Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
-    const location = {name: name || parent || city, country: country || countrycode, code: countrycode, latitude, longitude};
+    url.searchParams.set('limit', '5');
+    url.searchParams.set('layer', 'city');
+    const data = await fetchJson(url, signal);
+    const requested = cityName(city.split(',')[0]);
+    const match = (data.features || []).map(entry => entry.properties).find(place =>
+      place && /^[A-Z]{2}$/u.test(place.countrycode) && cityName(place.name) === requested
+    );
+    if (!match) return null;
+    const knownMatch = knownCity(requested);
+    const location = knownMatch?.code === match.countrycode ? knownMatch
+      : {name: match.name, code: match.countrycode, region: '', slug: ''};
     if (geocoded.size >= 24) geocoded.delete(geocoded.keys().next().value);
     geocoded.set(key, location);
     return location;
   }
 
-  async function tenders(location, keywords, trade, signal) {
-    const url = new URL('https://freetender.net/feed.json');
-    url.searchParams.set('country', location.code);
-    url.searchParams.set('sector', 'construction-infrastructure');
-    const data = await json(url, signal);
-    if (!Array.isArray(data.items)) throw new Error('Invalid tender feed');
-    const distinct = new Set();
-    const today = Date.now();
-    return data.items.flatMap(item => {
-      const {buyer, closing_date: deadline, notice_type: type} = item._tender || {};
-      const title = item.title?.trim();
-      const href = typeof item.url === 'string' && item.url.startsWith(url.origin + '/tender/') ? item.url : '';
-      if (!title || !href || !Number.isFinite(Date.parse(deadline)) ||
-          Date.parse(deadline) <= today || !['tender', 'rfq', 'rfp', 'eoi', 'bid'].includes(type)) return [];
-      const key = [title.toLocaleLowerCase(), buyer, deadline].join('\n');
-      if (distinct.has(key)) return [];
-      distinct.add(key);
-      const description = (title + ' ' + (item.content_text || '')).toLocaleLowerCase();
-      const exact = keywords.some(term => description.includes(term)) || Boolean(trade?.[2].test(description));
-      if (!exact && !construction.test(description)) return [];
-      const local = description.includes(location.name.toLocaleLowerCase());
-      return [{title, href, buyer, deadline, exact, score: Number(exact) * 2 + Number(local)}];
-    }).sort((a, b) => b.score - a.score || Date.parse(a.deadline) - Date.parse(b.deadline)).slice(0, 12);
-  }
-
-  async function contractors(location, trade, signal) {
-    const url = new URL('https://overpass.private.coffee/api/interpreter');
-    const radius = '(around:15000,' + location.latitude.toFixed(4) + ',' + location.longitude.toFixed(4) + ')';
-    const craft = trade && trade[1] !== 'handicraft' ? ';nwr' + radius + '["craft"="' + trade[1] + '"]["name"]' : '';
-    url.searchParams.set('data', '[out:json][timeout:10];(nwr' + radius + '["office"="construction_company"]["name"]' + craft + ';);out tags 40;');
-    const data = await json(url, signal);
-    if (!Array.isArray(data.elements) || data.remark) throw new Error('Invalid directory response');
-    const distinct = new Set();
-    return data.elements.flatMap(element => {
-      const tags = element.tags || {};
-      const title = tags['name:ru'] || tags.name;
-      if (!title || !['node', 'way', 'relation'].includes(element.type) || !Number.isSafeInteger(element.id)) return [];
-      const exact = Boolean(trade && tags.craft === trade[1]);
-      return [{
-        title, exact, category: exact ? trade[3] : 'Строительная компания',
-        address: [tags['addr:street'], tags['addr:housenumber']].filter(Boolean).join(', '),
-        href: 'https://www.openstreetmap.org/' + element.type + '/' + element.id
-      }];
-    }).sort((a, b) => Number(b.exact) - Number(a.exact)).filter(item => {
-      const key = item.title.toLocaleLowerCase();
-      if (distinct.has(key)) return false;
-      distinct.add(key);
-      return true;
-    }).slice(0, 12);
-  }
-
-  async function contractDirectory(location, keywords, trade, signal) {
-    const url = new URL('agent-contractors.json', document.baseURI);
-    const data = await json(url, signal);
-    const records = data.countries?.[location.code];
-    if (!records?.length) return null;
-    const items = records.map(record => {
-      const work = record.work.toLocaleLowerCase();
-      const exact = keywords.some(term => work.includes(term)) || Boolean(trade?.[2].test(work));
-      return {
-        title: record.title, work: record.work, exact,
-        href: 'https://projects.worldbank.org/en/projects-operations/contractoverview/' + record.id
-      };
-    }).sort((a, b) => Number(b.exact) - Number(a.exact)).slice(0, 12);
-    return {location, items, source: 'worldBank', date: data.date};
-  }
-
-  async function search(role, city, work, signal) {
-    const location = await locate(city, signal);
-    if (!location) return {location, items: []};
-    const trade = trades.find(entry => entry[0].test(work));
-    const keywords = work.toLocaleLowerCase().split(/[^\p{L}\p{N}]+/u).filter(word => word.length >= 4);
-    if (role === 'clients') {
-      return {location, items: await tenders(location, keywords, trade, signal), source: 'freeTender'};
+  function marketLinks(location, role, term, language) {
+    if (!location.slug) return [];
+    if (location.code === 'RU') {
+      const url = new URL('https://www.avito.ru/' + location.slug + '/vakansii');
+      const work = tradeTerms.get(normal(term)) || term;
+      const category = role === 'workers' ? 'разнорабочий' : role === 'projects' ? 'строительная бригада' : '';
+      url.searchParams.set('q', [category, work && normal(work) !== category ? work : ''].filter(Boolean).join(' ') || 'строительство');
+      const links = [{name: 'Авито', href: url.href}];
+      if (role === 'workers') {
+        const services = new URL('https://www.avito.ru/' + location.slug + '/predlozheniya_uslug');
+        services.searchParams.set('q', 'разнорабочие');
+        links.push({name: 'Авито Услуги', href: services.href});
+      }
+      if (role === 'projects' && location.slug === 'moskva') {
+        links.push({name: 'Профи.ру', href: 'https://profi.ru/rabota/remont/zakazy-na-kommercheskoe-stroitelstvo/'});
+      } else if (role === 'projects' && location.slug === 'sankt-peterburg') {
+        links.push({name: 'Профи.ру', href: 'https://profi.ru/geo-spb/rabota/remont/zakazy-na-stroitelstvo/'});
+      }
+      return links;
     }
-    const directory = await contractDirectory(location, keywords, trade, signal);
-    if (directory) return directory;
-    return {location, items: await contractors(location, trade, signal), source: 'openStreetMap'};
+    if (location.code === 'TJ') {
+      const prefix = language === 'tg' ? '/tg' : '';
+      const category = role === 'workers' ? 'rabochi-personal-raznorabochii' : 'stroitelstvo';
+      return [{name: 'Somon.tj', href: 'https://somon.tj' + prefix + '/vakansii/' + category + '/' + location.slug + '/'}];
+    }
+    return [];
   }
 
-  window.actAgentSearch = {search};
+  function localAddress(vacancy, city) {
+    const target = cityName(city);
+    const addresses = vacancy.addresses?.address;
+    if (!Array.isArray(addresses) || !addresses.length) return '';
+    const local = addresses.map(entry => {
+      const address = typeof entry.location === 'string' ? entry.location : '';
+      const parts = address.split(',').map(normal);
+      const towns = parts.filter(part => /^(?:город|г\.?)\s+/u.test(part)).map(cityName);
+      if (towns.length) return towns.every(town => town === target) ? address : '';
+      return parts.some(part => part === target) ? address : '';
+    });
+    return local.every(Boolean) ? local[0] : '';
+  }
+
+  function vacancyCard(vacancy, location, role, work) {
+    const title = typeof vacancy?.['job-name'] === 'string' ? vacancy['job-name'].trim() : '';
+    const href = typeof vacancy?.vac_url === 'string' ? vacancy.vac_url : '';
+    if (!/[а-яёғӣқӯҳаҷ]/iu.test(title) || !/^https:\/\/trudvsem\.ru\/vacancy\/card\/[^/]+\/[^/]+$/u.test(href)) return null;
+    const address = localAddress(vacancy, location.name);
+    if (!address) return null;
+    const workMode = normal(vacancy.schedule) + ' ' + normal(vacancy.workPlaceType);
+    if (/вахт|дистанц|удален/iu.test(workMode)) return null;
+    const duty = normal(vacancy.duty).replace(/<[^>]+>/gu, ' ');
+    if (offsiteWork.test(duty)) return null;
+    const description = title + ' ' + duty;
+    const large = project.test(description);
+    if (role === 'projects' && !large) return null;
+    if (role === 'workers' && !workers.test(title)) return null;
+    const score = (work && normal(title).includes(normal(work)) ? 2 : 0) + Number(large);
+    const salary = vacancy.salary_min > 0
+      ? {min: Number(vacancy.salary_min), max: Number(vacancy.salary_max) || 0} : null;
+    const compactAddress = [...new Set(address.split(',').map(part => part.trim()).filter(Boolean))].join(', ');
+    return {title, href, address: compactAddress, salary, large, score, date: vacancy['creation-date'] || ''};
+  }
+
+  async function vacancies(location, role, work, signal) {
+    const root = 'https://opendata.trudvsem.ru/api/v1/vacancies';
+    const terms = role === 'workers' ? ['разнорабочий', 'подсобный рабочий']
+      : role === 'projects' ? [work || 'строительство', 'строительная бригада', 'жилой комплекс']
+      : [work || 'строительство'];
+    const feed = async (term, offset) => {
+      const url = new URL(root + (location.region ? '/region/' + location.region : ''));
+      url.searchParams.set('text', term);
+      url.searchParams.set('limit', '100');
+      url.searchParams.set('offset', String(offset));
+      const data = await fetchJson(url, signal);
+      if (!Array.isArray(data.results?.vacancies) && Number(data.meta?.total) !== 0) throw new Error('Invalid vacancy feed');
+      return (data.results?.vacancies || []).map(entry => vacancyCard(entry.vacancy, location, role, work)).filter(Boolean);
+    };
+    const feeds = await Promise.allSettled([...new Set(terms)].map(term => feed(term, 0)));
+    const successful = feeds.filter(entry => entry.status === 'fulfilled');
+    if (!successful.length) throw feeds[0].reason;
+    const cards = successful.flatMap(entry => entry.value);
+    if (!cards.length && !location.region && !signal.aborted) {
+      cards.push(...await feed(terms[0], 1).catch(() => []));
+    }
+    const unique = new Map(cards.map(item => [item.href, item]));
+    return [...unique.values()].sort((a, b) => b.score - a.score || b.date.localeCompare(a.date)).slice(0, 18);
+  }
+
+  async function search(role, city, trade, signal, language) {
+    const location = await locate(city, signal);
+    if (!location) return {location, items: [], links: []};
+    const work = tradeTerms.get(normal(trade)) || trade;
+    const links = marketLinks(location, role, work, language);
+    if (location.code !== 'RU') return {location, items: [], links, source: null};
+    try {
+      return {location, items: await vacancies(location, role, work, signal), links, source: 'trudvsem'};
+    } catch (error) {
+      if (signal.aborted) throw error;
+      return {location, items: [], links, source: 'trudvsem', unavailable: true};
+    }
+  }
+
+  window.actAgentSearch = {search, marketLinks};
 })();

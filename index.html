@@ -786,7 +786,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   <section class="agents" id="agents" aria-labelledby="agentsTitle">
     <div class="h-head">
       <span class="section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-agents"/></svg></span>
-      <div><h2 id="agentsTitle">Агенты</h2><p class="hint">Заказы и подрядчики из открытых источников</p></div>
+      <div><h2 id="agentsTitle">Агенты</h2><p class="hint">Работа на стройке в вашем городе</p></div>
     </div>
     <ol class="agent-flow" id="agentFlow" aria-label="Этапы поиска">
       <li aria-current="step"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-document"/></svg>Запрос</li>
@@ -796,13 +796,14 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     <form class="agent-form" id="agentSearch">
       <div class="fld"><label for="agentRole">Кого ищем?</label>
         <select id="agentRole">
-          <option value="clients">Заказчиков и тендеры</option>
-          <option value="contractors">Подрядчиков</option>
+          <option value="jobs">Работу в строительстве</option>
+          <option value="workers">Работу для разнорабочих</option>
+          <option value="projects">Работу на крупных объектах</option>
         </select>
       </div>
-      <div class="fld"><label for="agentCity">Город или район</label><input id="agentCity" type="text" maxlength="80" placeholder="Укажите свой город" required></div>
-      <div class="fld"><label for="agentTrade">Вид работ</label><input id="agentTrade" type="text" maxlength="120" placeholder="Например, укладка плитки" required></div>
-      <p class="hint">Тендеры и контракты — по стране. Компании на карте — рядом с городом.</p>
+      <div class="fld"><label for="agentCity">Город</label><input id="agentCity" type="text" maxlength="80" placeholder="Укажите свой город" required></div>
+      <div class="fld"><label for="agentTrade">Специальность или вид работ</label><input id="agentTrade" type="text" maxlength="120" placeholder="Например, плиточник"></div>
+      <p class="hint">В подборку попадают вакансии с адресом работы в выбранном городе.</p>
       <div class="agent-actions">
         <button type="submit" class="btn primary" id="startAgentSearch">Начать поиск</button>
         <button type="button" class="btn" id="toggleAgentWatch">Включить автопоиск</button>
@@ -820,6 +821,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       <h3 id="agentResultsTitle" tabindex="-1">Результаты</h3>
       <p id="agentStatus" role="status"></p>
       <div class="agent-list" id="agentList"></div>
+      <div class="agent-actions" id="agentMarketLinks" hidden></div>
       <p class="agent-attribution" id="agentAttribution" hidden></p>
     </section>
   </section>
@@ -1009,6 +1011,10 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     <h3 class="setting-heading" id="knowledgeTitle" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-agents"/></svg>База знаний</h3>
     <div class="knowledge-guide">
       <details name="knowledge-guide" open>
+        <summary>Как устроен Act Master</summary>
+        <p>На главной вы заполняете акт. Иконка документа открывает сохранённые акты и просмотр, архив хранит подтверждённые акты, а «Агенты» помогают искать работу. Через глобус меняется язык интерфейса. База знаний находится в «Настройках» и в разделе «Агенты».</p>
+      </details>
+      <details name="knowledge-guide">
         <summary>Как создать и сохранить акт</summary>
         <p>На главной заполните данные заказчика, адрес и список работ. Для каждой услуги укажите количество, единицу измерения и цену. Нажмите «Сохранить акт» в разделе итогов. Сохранённый акт появится во вкладке с иконкой документа. После подтверждения он переместится в архив.</p>
       </details>
@@ -1021,8 +1027,12 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
         <p>Каждый пользователь задаёт свой код при первом входе. Акты, настройки и личные записи хранятся в зашифрованном виде в этом браузере отдельно для каждого профиля. При открытии сайта в другом браузере или на другом устройстве там будет отдельное хранилище.</p>
       </details>
       <details name="knowledge-guide">
+        <summary>Как работать с фотографиями</summary>
+        <p>На вкладке акта нажмите «Скачать картинку», чтобы сохранить весь акт как изображение PNG. Фотографии объекта до и после работ отправляйте отдельными вложениями вместе с PDF. В форме акта пока нет загрузки фотографий и распознавания данных по снимкам.</p>
+      </details>
+      <details name="knowledge-guide">
         <summary>Как агенты находят результаты</summary>
-        <p>Выберите, кого ищете, и укажите город и вид работ. Приложение подберёт открытые тендеры или подрядчиков по опубликованным данным. У каждой карточки есть ссылка на источник. Если включить автопоиск, приложение проверяет сохранённый запрос каждые 15 минут, пока оно активно, и отмечает новые результаты.</p>
+        <p>Выберите город и тип работы. Для городов России приложение загружает вакансии с портала «Работа России» и проверяет город по адресу работы. В категории крупных объектов оно ищет в описании признаки стройки, например набор бригады или строительство жилого комплекса. Авито и Somon.tj открываются отдельными ссылками на выбранный город, если он доступен. Автопоиск проверяет подключённый источник каждые 15 минут, пока приложение активно.</p>
       </details>
     </div>
     <section class="knowledge-notes" aria-labelledby="knowledgeAiTitle">
@@ -1969,6 +1979,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     else setView('agents');
   });
   var agentRequest = null, agentResult = null, agentResultQuery = null;
+  var agentRoles = {jobs: 'Работу в строительстве', workers: 'Работу для разнорабочих', projects: 'Работу на крупных объектах'};
   var agentWatchInterval = 15 * 60 * 1000;
   var agentFlow = Array.from($('agentFlow').children);
   function showAgentStep(index, found) {
@@ -1987,14 +1998,21 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     $('startAgentSearch').disabled = false;
     $('agentResults').hidden = true;
     $('agentList').replaceChildren();
+    $('agentMarketLinks').replaceChildren();
+    $('agentMarketLinks').hidden = true;
     $('agentAttribution').replaceChildren();
     showAgentStep(0);
     if (workspace.agentWatch) {
       var query = workspace.agentWatch.query;
-      $('agentRole').value = query.role;
       $('agentCity').value = query.city;
       $('agentTrade').value = query.trade;
-      showWatchedAgentResults();
+      if (Object.hasOwn(agentRoles, query.role)) {
+        $('agentRole').value = query.role;
+        showWatchedAgentResults();
+      } else {
+        workspace.agentWatch = null;
+        queueProfileWrite();
+      }
     }
     renderAgentWatch();
   }
@@ -2010,48 +2028,52 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   function renderAgentResults() {
     var result = agentResult;
     if (!result) return;
-    var list = $('agentList'), status = $('agentStatus'), attribution = $('agentAttribution');
+    var list = $('agentList'), status = $('agentStatus'), attribution = $('agentAttribution'), markets = $('agentMarketLinks');
     list.replaceChildren();
     attribution.replaceChildren();
+    markets.replaceChildren();
     attribution.hidden = true;
+    markets.hidden = true;
     $('agentResults').hidden = false;
     if (result.message) {
       status.textContent = t(result.message);
       return;
     }
-    var tenders = result.source === 'freeTender';
-    var contracts = result.source === 'worldBank';
-    var source = tenders ? 'FreeTender' : contracts ? t('Всемирный банк') : 'OpenStreetMap';
-    var sourceUrl = tenders ? 'https://freetender.net/developers' : contracts
-      ? 'https://financesone.worldbank.org/d/DS00005' : 'https://www.openstreetmap.org/copyright';
-    var country = typeof Intl.DisplayNames === 'function'
-      ? new Intl.DisplayNames([locale.language], {type: 'region'}).of(result.location.code) : result.location.country;
-    var place = tenders || contracts ? country : result.location.name;
-    status.textContent = [place, agentResultQuery?.trade].filter(Boolean).join(' · ') + ' · ' + (result.items.length
+    var source = t('Работа России');
+    var query = agentResultQuery;
+    var place = result.location.name;
+    var marketLinks = window.actAgentSearch.marketLinks(result.location, query.role, query.trade, locale.language);
+    status.textContent = [place, query.trade].filter(Boolean).join(' · ') + ' · ' + (result.items.length
       ? t('В подборке') + ' ' + result.items.length
-      : t('В источнике нет подходящих результатов.'));
-    attribution.hidden = false;
-    attribution.append(t('Данные') + ' ', agentLink(sourceUrl, tenders || contracts ? source : '© ' + source));
-    if (contracts) attribution.append(' · ' + t('Данные на') + ' ' + new Date(result.date).toLocaleDateString(locale.language === 'tg' ? 'tg-TJ' : 'ru-RU', {timeZone: 'UTC'}));
-    attribution.append(' · ', agentLink('https://photon.komoot.io/', 'Photon'));
+      : t(result.unavailable ? 'Источник временно недоступен. Попробуйте ещё раз.'
+        : result.source ? 'В выбранном городе подходящих вакансий нет.'
+          : 'Для этого города автоматическая загрузка вакансий недоступна.'));
+    marketLinks.forEach(function (link) {
+      markets.append(agentLink(link.href, t('Искать на площадке') + ' ' + link.name + ' · ' + place, true));
+    });
+    markets.hidden = !marketLinks.length;
+    if (result.source) {
+      attribution.hidden = false;
+      attribution.append(t('Данные') + ' ', agentLink('https://trudvsem.ru/opendata/api', source), ' · ', agentLink('https://photon.komoot.io/', 'Photon'));
+    }
+    var payFormat = new Intl.NumberFormat(locale.language);
     result.items.forEach(function (item) {
       var card = document.createElement('article'), title = document.createElement('h4');
       var sourceLine = document.createElement('p'), detail = document.createElement('p');
       card.className = 'agent-card';
       title.textContent = item.title;
       sourceLine.className = 'agent-source';
-      sourceLine.textContent = source + ' · ' + t(tenders
-        ? (item.exact ? 'По вашему запросу' : 'Смежная закупка')
-        : contracts ? (item.exact ? 'Работы по запросу' : 'Строительный контракт') : item.category);
+      sourceLine.textContent = source + ' · ' + t(item.large ? 'Строительный объект' : 'Вакансия');
       if (sameAgentQuery(agentResultQuery, workspace.agentWatch?.query) && workspace.agentWatch.newIds.includes(item.href)) {
         var badge = document.createElement('span');
         badge.className = 'agent-new';
         badge.textContent = t('Новое');
         sourceLine.append(badge);
       }
-      detail.textContent = tenders
-        ? [item.buyer, t('Приём до') + ' ' + new Date(item.deadline).toLocaleDateString(locale.language === 'tg' ? 'tg-TJ' : 'ru-RU')].filter(Boolean).join(' · ')
-        : contracts ? item.work : [place, item.address].filter(Boolean).join(' · ');
+      var pay = item.salary && (item.salary.max > item.salary.min
+        ? payFormat.format(item.salary.min) + '–' + payFormat.format(item.salary.max)
+        : t('от') + ' ' + payFormat.format(item.salary.min)) + ' ₽';
+      detail.textContent = [item.address, item.salary ? pay : ''].filter(Boolean).join(' · ');
       card.append(sourceLine, title, detail, agentLink(item.href, t('Открыть источник'), true));
       list.append(card);
     });
@@ -2059,8 +2081,8 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   function readAgentQuery() {
     var city = $('agentCity').value.trim();
     var trade = $('agentTrade').value.trim();
-    if (!city || !trade) {
-      $(city ? 'agentTrade' : 'agentCity').focus();
+    if (!city) {
+      $('agentCity').focus();
       return null;
     }
     return {role: $('agentRole').value, city: city, trade: trade};
@@ -2079,8 +2101,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       return;
     }
     var query = watch.query;
-    var role = t(query.role === 'clients' ? 'Заказчики и тендеры' : 'Подрядчики');
-    $('agentWatchCriteria').textContent = [role, query.city, query.trade].join(' · ');
+    $('agentWatchCriteria').textContent = [t(agentRoles[query.role]), query.city, query.trade].filter(Boolean).join(' · ');
     var checking = agentRequest && agentRequest.watch === watch;
     var status = watch.checkedAt
       ? t('Последняя проверка') + ' ' + new Date(watch.checkedAt).toLocaleString(locale.language, {dateStyle: 'short', timeStyle: 'short'})
@@ -2118,7 +2139,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     var timer = setTimeout(function () { request.abort(); }, 23000);
     var found, message;
     try {
-      found = await window.actAgentSearch.search(query.role, query.city, query.trade, request.signal);
+      found = await window.actAgentSearch.search(query.role, query.city, query.trade, request.signal, locale.language);
       if (!found.location) message = 'Город не найден. Добавьте название страны.';
     } catch (error) {
       message = navigator.onLine
@@ -2128,25 +2149,28 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       clearTimeout(timer);
     }
     if (agentRequest !== run) return;
-    agentRequest = null;
-    button.disabled = false;
     if (watch && workspace.agentWatch === watch) {
-      watch.error = message || '';
-      if (!message) {
+      watch.unavailableForCity = Boolean(found?.location && !found.source);
+      watch.error = message || (watch.unavailableForCity ? 'Для этого города автоматическая загрузка вакансий недоступна.'
+        : found?.unavailable ? 'Источник временно недоступен. Попробуйте ещё раз.' : '');
+      if (!watch.error) {
         var ids = found.items.map(function (item) { return item.href; });
         watch.newIds = watch.checkedAt ? ids.filter(function (id) { return !watch.seen.includes(id); }) : [];
         watch.seen = Array.from(new Set(ids.concat(watch.seen))).slice(0, 120);
         watch.result = found;
         watch.checkedAt = Date.now();
       }
-      queueProfileWrite();
+      await writeProfile();
     }
+    if (agentRequest !== run) return;
+    agentRequest = null;
+    button.disabled = false;
     if (showResults) {
       agentResultQuery = query;
       agentResult = message ? ((!manual && watch?.result) || {message: message}) : found;
       showAgentStep(agentResult.items ? 2 : 0, agentResult.items?.length > 0);
       renderAgentResults();
-      if (manual && agentResult.items?.length && document.body.dataset.view === 'agents') {
+      if (manual && (agentResult.items?.length || agentResult.links?.length) && document.body.dataset.view === 'agents') {
         $('agentResultsTitle').focus({preventScroll: true});
         $('agentResults').scrollIntoView({block: 'start'});
       }
@@ -2155,7 +2179,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   }
   function checkAgentWatch() {
     var watch = workspace.agentWatch;
-    if (!watch || !activeProfile || $('actApp').hidden || document.visibilityState !== 'visible' || !navigator.onLine) return;
+    if (!watch || watch.unavailableForCity || !activeProfile || $('actApp').hidden || document.visibilityState !== 'visible' || !navigator.onLine) return;
     if (Date.now() - watch.attemptedAt >= agentWatchInterval) runAgentSearch(watch.query, false);
   }
   $('agentSearch').addEventListener('submit', function (event) {
@@ -2184,6 +2208,12 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       if (!$('agentSearch').reportValidity()) return;
       var query = readAgentQuery();
       if (!query) return;
+      if (!sameAgentQuery(agentResultQuery, query)) {
+        agentResult = null;
+        agentResultQuery = query;
+        $('agentResults').hidden = true;
+        showAgentStep(0);
+      }
       workspace.agentWatch = {query: query, attemptedAt: 0, checkedAt: 0, seen: [], newIds: [], result: null};
       checkAgentWatch();
     }
