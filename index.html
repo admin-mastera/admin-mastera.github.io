@@ -303,18 +303,18 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .7; }
 
 /* Навигация на телефоне */
 .bar {
-  position: fixed; left: 50%; bottom: calc(9px + env(safe-area-inset-bottom, 0px)); z-index: 20;
+  position: fixed; left: 50%; bottom: calc(5px + env(safe-area-inset-bottom, 0px)); z-index: 20;
   transform: translateX(-50%); width: min(400px, calc(100% - 38px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
   padding: 5px; border: 1px solid var(--line); border-radius: 29px;
   background: var(--surface);
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  background: color-mix(in srgb, var(--surface) 83%, transparent);
   -webkit-backdrop-filter: blur(22px) saturate(1.35);
   backdrop-filter: blur(22px) saturate(1.35);
   box-shadow: 0 8px 28px rgba(0, 0, 0, .19);
   transition: transform 200ms ease, opacity 160ms ease;
 }
 .bar.is-tucked:not(:has(:focus-visible)) { opacity: 0; transform: translate(-50%, calc(100% + 24px)); pointer-events: none; }
-.bar nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+.bar nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
 .nav-btn {
   position: relative; display: grid; place-items: center; min-height: 49px; min-width: 44px;
   padding: 0; border: 0; border-radius: 21px; background: transparent;
@@ -427,8 +427,14 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 .h-sum strong { font: 700 17px/1.2 var(--display); font-variant-numeric: tabular-nums; text-align: right; }
 .h-act { display: flex; flex-wrap: wrap; gap: 6px; }
 .h-act .h-open { margin-inline-end: auto; }
-body[data-view="history"] .layout, body[data-view="history"] .banner, body[data-view="history"] .brand small { display: none; }
+body:is([data-view="history"], [data-view="agents"]) :is(.layout, .banner, .brand small) { display: none; }
 body:not([data-view="history"]) .history { display: none; }
+body:not([data-view="agents"]) .agents { display: none; }
+.agents { display: grid; gap: 16px; margin-bottom: 24px; }
+.agent-form { display: grid; gap: 14px; width: min(100%, 560px); padding: 16px; }
+.agent-form .hint { margin: 0; }
+.agent-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#agentKnowledge { resize: vertical; }
 @media (max-width: 480px) {
   .card > summary { padding: 14px 16px; }
   .card-body { padding: 0 16px 16px; }
@@ -436,12 +442,12 @@ body:not([data-view="history"]) .history { display: none; }
 }
 
 @media (max-width: 979px) {
-  .topbar { min-height: 60px; padding: 10px 56px 10px 12px; }
-  .topbar .brand { gap: 9px; }
-  .topbar .brand svg { width: 32px; height: 32px; }
+  .topbar { min-height: 74px; padding: 12px 56px 12px 15px; }
+  .topbar .brand { gap: 11px; }
+  .topbar .brand svg { width: 36px; height: 36px; }
   .topbar .brand h1 { font-size: clamp(20px, 6vw, 25px); white-space: nowrap; }
   .topbar .brand small { display: none; }
-  .topbar .language-globe { position: absolute; top: 3px; right: 5px; }
+  .topbar .language-globe { position: absolute; top: 5px; right: 6px; }
   body[data-view="form"] .pane-preview { display: none; }
   body[data-view="preview"] .pane-form { display: none; }
   body[data-view="preview"] .banner, body[data-view="preview"] .top-actions, body[data-view="preview"] .brand small { display: none; }
@@ -525,12 +531,16 @@ body[data-font="serif"] { --body: Georgia, 'Times New Roman', serif; --display: 
   animation: welcome-in 560ms cubic-bezier(.17,.72,.28,1) both;
 }
 .access-hero {
-  display: grid; justify-items: center; gap: 12px;
-  margin-bottom: clamp(24px, 4vh, 36px); text-align: center;
+  display: grid; justify-items: center; gap: 21px;
+  margin-bottom: clamp(19px, 3vh, 28px); text-align: center;
 }
-.access-hero .language-globe { position: absolute; top: 0; right: 0; }
+#accessLanguage {
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px);
+  right: calc(env(safe-area-inset-right, 0px) + 12px); z-index: 2;
+}
+body:not(.access-locked) #accessLanguage { display: none; }
 .access-emblem {
-  display: grid; place-items: center; width: clamp(77px, 22vw, 100px); aspect-ratio: 1;
+  display: grid; place-items: center; width: clamp(77px, 22vw, 100px); aspect-ratio: 1; margin-top: -7px;
   animation: welcome-logo 6s ease-in-out infinite;
 }
 .access-emblem svg { width: 100%; height: 100%; filter: drop-shadow(0 10px 22px rgba(240, 162, 0, .33)); }
@@ -655,16 +665,17 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   <symbol id="icon-archive" viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9m-9 4h4"/></symbol>
   <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M9 3h6l6 6v6l-6 6H9l-6-6V9zM12 8.5l3 1.75v3.5L12 15.5l-3-1.75v-3.5z"/></symbol>
   <symbol id="icon-document" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></symbol>
+  <symbol id="icon-agents" viewBox="0 0 24 24"><circle cx="9.5" cy="10.5" r="5.5"/><path d="m13.5 14.5 5 5M18.5 3v5m-2.5-2.5h5"/></symbol>
   <symbol id="icon-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
 </svg>
 
+<button type="button" class="language-globe" id="accessLanguage" aria-label="Язык" title="Язык" aria-controls="languagePanel" aria-haspopup="dialog" aria-expanded="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-globe"/></svg>
+</button>
 <main class="access-panel" id="accessPanel" aria-labelledby="accessTitle">
   <header class="access-hero">
     <div class="access-emblem"><svg aria-hidden="true" viewBox="0 0 40 40"><use href="#brand-mark"/></svg></div>
     <h1 id="accessTitle" lang="en">Act Master</h1>
-    <button type="button" class="language-globe" id="accessLanguage" aria-label="Язык" title="Язык" aria-controls="languagePanel" aria-haspopup="dialog" aria-expanded="false">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-globe"/></svg>
-    </button>
   </header>
   <form id="accessForm" novalidate>
     <div>
@@ -698,6 +709,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-globe"/></svg>
     </button>
     <div class="top-actions">
+      <button type="button" class="btn desktop-action" id="btnAgents" aria-pressed="false">Агенты</button>
       <button type="button" class="btn desktop-action" id="btnHistory">Архив</button>
       <button type="button" class="btn desktop-action" id="btnSettings" aria-haspopup="dialog">Настройки</button>
     </div>
@@ -716,6 +728,27 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     <div class="h-list" id="histList"></div>
   </section>
 
+  <section class="agents" id="agents" aria-labelledby="agentsTitle">
+    <div class="h-head">
+      <span class="section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-agents"/></svg></span>
+      <div><h2 id="agentsTitle">Агенты</h2><p class="hint">Поиск по открытым объявлениям</p></div>
+    </div>
+    <form class="card agent-form" id="agentSearch">
+      <div class="fld"><label for="agentRole">Кого ищем?</label>
+        <select id="agentRole">
+          <option value="clients">Заказчиков</option>
+          <option value="contractors">Подрядчиков</option>
+        </select>
+      </div>
+      <div class="fld"><label for="agentCity">Город или район</label><input id="agentCity" type="text" maxlength="80" placeholder="Например, Душанбе" required></div>
+      <div class="fld"><label for="agentTrade">Вид работ</label><input id="agentTrade" type="text" maxlength="120" placeholder="Например, укладка плитки" required></div>
+      <p class="hint">Город и вид работ передаются в Google для поиска.</p>
+      <div class="agent-actions">
+        <button type="submit" class="btn primary">Найти объявления</button>
+        <button type="button" class="btn" id="openKnowledge" aria-haspopup="dialog">База знаний</button>
+      </div>
+    </form>
+  </section>
   <main class="layout">
     <section class="pane pane-form" aria-label="Данные акта">
       <div class="fold-tools">
@@ -854,6 +887,9 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     <button class="nav-btn" type="button" id="navArchive" data-nav="history" aria-label="Архив" title="Архив">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-archive"/></svg>
     </button>
+    <button class="nav-btn" type="button" id="navAgents" data-nav="agents" aria-label="Агенты" title="Агенты">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-agents"/></svg>
+    </button>
     <button class="nav-btn" type="button" id="navSettings" aria-haspopup="dialog" aria-expanded="false" aria-label="Настройки" title="Настройки">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h3m4 0h9"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>
     </button>
@@ -894,6 +930,16 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     <label class="setting-row">Шаблон акта
       <select id="templateSetting"><option value="business">Деловой</option><option value="compact">Компактный</option></select>
     </label>
+  </section>
+  <section class="settings-group" id="knowledgeGroup" aria-labelledby="knowledgeTitle">
+    <h3 class="setting-heading" id="knowledgeTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-agents"/></svg>База знаний</h3>
+    <div class="fld">
+      <label for="agentKnowledge">Услуги, расценки и условия работы</label>
+      <textarea id="agentKnowledge" rows="4" maxlength="6000" aria-describedby="knowledgeHint"></textarea>
+      <p class="hint" id="knowledgeHint">Хранится в этом профиле. Поиску доступны только поля поисковой формы.</p>
+    </div>
+    <button type="button" class="btn" id="saveKnowledge">Сохранить базу знаний</button>
+    <div class="settings-status" id="knowledgeStatus" role="status"></div>
   </section>
   <div class="settings-actions">
     <button type="button" class="btn" id="btnUpdate">Обновить сайт</button>
@@ -1196,7 +1242,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     s.items = s.items.map(normItem);
     return s;
   }
-  function emptyProfile() { return {draft: null, history: [], ui: {}, preferences: {}, location: null}; }
+  function emptyProfile() { return {draft: null, history: [], ui: {}, preferences: {}, location: null, knowledge: ''}; }
   var state = sample(), workspace = emptyProfile(), activeProfile = null;
   var profileWrite = Promise.resolve(true), profileTimer = null;
 
@@ -1609,7 +1655,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
 
   function restoreLocation() {
     var position = workspace.location;
-    if (position && position.act === state.id && ['form', 'preview', 'history'].indexOf(position.view) !== -1) {
+    if (position && position.act === state.id && ['form', 'preview', 'history', 'agents'].indexOf(position.view) !== -1) {
       setView(position.view === 'form' && actIsConfirmed(state.meta) ? 'history' : position.view, position);
     } else {
       setView(actIsConfirmed(state.meta) ? 'history' : 'form');
@@ -1624,6 +1670,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     if (v !== 'preview') archivePreview = false;
     syncActCard();
     document.body.dataset.view = v;
+    $('btnAgents').setAttribute('aria-pressed', String(v === 'agents'));
     var selected = archivePreview ? 'history' : v;
     $('bar').querySelectorAll('[data-nav]').forEach(function (button) {
       if (button.dataset.nav === selected) button.setAttribute('aria-current', 'page');
@@ -1818,6 +1865,26 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   });
   $('navArchive').addEventListener('click', function () { setView('history'); });
   $('navHome').addEventListener('click', openForm);
+  $('navAgents').addEventListener('click', function () { setView('agents'); });
+  $('btnAgents').addEventListener('click', function () {
+    if (document.body.dataset.view === 'agents') openForm();
+    else setView('agents');
+  });
+  $('agentSearch').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var city = $('agentCity').value.trim();
+    var trade = $('agentTrade').value.trim();
+    if (!city || !trade) {
+      $(city ? 'agentTrade' : 'agentCity').focus();
+      return;
+    }
+    var intent = $('agentRole').value === 'contractors'
+      ? t('услуги подрядчика')
+      : t('ищу мастера объявление');
+    var url = new URL('https://www.google.com/search');
+    url.searchParams.set('q', [intent, trade, city].join(' '));
+    window.open(url.href, '_blank', 'noopener,noreferrer');
+  });
   $('btnHide').addEventListener('click', function () { $('banner').hidden = true; });
   $('workSearch').addEventListener('input', renderWorks);
   $('btnCopy').addEventListener('click', function () {
@@ -2143,6 +2210,9 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     if (!Array.isArray(workspace.history)) workspace.history = [];
     workspace.ui = workspace.ui || {};
     workspace.preferences = workspace.preferences || {};
+    $('agentSearch').reset();
+    $('agentKnowledge').value = typeof workspace.knowledge === 'string' ? workspace.knowledge : '';
+    $('knowledgeStatus').textContent = '';
     state = normalizeDraft(workspace.draft) || sample();
     workspace.draft = state;
     paperExpanded = false;
@@ -2291,11 +2361,32 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   }
 
   function openSettings() {
-    if (!settings.open) settings.showModal();
+    if (!settings.open) {
+      settings.showModal();
+      settings.scrollTop = 0;
+    }
     $('navSettings').setAttribute('aria-expanded', 'true');
   }
   $('btnSettings').addEventListener('click', openSettings);
   $('navSettings').addEventListener('click', openSettings);
+  $('openKnowledge').addEventListener('click', function () {
+    openSettings();
+    $('knowledgeGroup').scrollIntoView({block: 'nearest'});
+    $('agentKnowledge').focus({preventScroll: true});
+  });
+  $('saveKnowledge').addEventListener('click', async function () {
+    var button = this, session = activeProfile;
+    if (!session) return;
+    workspace.knowledge = $('agentKnowledge').value.trim();
+    button.disabled = true;
+    $('knowledgeStatus').textContent = '';
+    var saved = await writeProfile();
+    button.disabled = false;
+    if (session !== activeProfile) return;
+    $('knowledgeStatus').textContent = saved
+      ? t('База знаний сохранена')
+      : t('Не удалось сохранить базу знаний. Попробуйте ещё раз.');
+  });
   settings.addEventListener('close', function () { $('navSettings').setAttribute('aria-expanded', 'false'); });
   function outsideSettings(x, y) {
     var bounds = settings.getBoundingClientRect();
@@ -2380,6 +2471,9 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     $('copyFallback').value = '';
     $('copyFallback').hidden = true;
     $('downloadName').textContent = '';
+    $('agentSearch').reset();
+    $('agentKnowledge').value = '';
+    $('knowledgeStatus').textContent = '';
     showAccess(false);
     applyPreferences();
     applyFold();
