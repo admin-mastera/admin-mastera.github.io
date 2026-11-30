@@ -303,7 +303,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .7; }
 
 /* Навигация на телефоне */
 .bar {
-  position: fixed; left: 50%; bottom: calc(5px + env(safe-area-inset-bottom, 0px)); z-index: 20;
+  position: fixed; left: 50%; bottom: calc(2px + env(safe-area-inset-bottom, 0px)); z-index: 20;
   transform: translateX(-50%); width: min(400px, calc(100% - 38px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
   padding: 5px; border: 1px solid var(--line); border-radius: 29px;
   background: var(--surface);
@@ -468,6 +468,14 @@ body:not([data-view="agents"]) .agents { display: none; }
 .agent-card h4 { line-height: 1.28; }
 .agent-card .agent-source { color: var(--agent-blue); font-size: 12px; font-weight: 700; }
 .agent-attribution a { color: var(--agent-blue); }
+.agent-watch {
+  display: grid; gap: 8px; padding: 13px 15px; border: 1px solid var(--agent-line);
+  border-radius: 15px; background: #101e30;
+}
+.agent-watch h3, .agent-watch p { margin: 0; }
+.agent-watch p { color: var(--agent-muted); overflow-wrap: anywhere; }
+.agent-watch .btn { justify-self: start; }
+.agent-card .agent-new { margin-inline-start: 6px; color: var(--agent-gold); }
 #agentKnowledge { resize: vertical; }
 @media (max-width: 480px) {
   .card > summary { padding: 14px 16px; }
@@ -476,11 +484,11 @@ body:not([data-view="agents"]) .agents { display: none; }
 }
 
 @media (max-width: 979px) {
-  .topbar { min-height: 74px; padding: 12px 56px 12px 15px; }
+  .topbar { min-height: 80px; margin-inline: -5px; padding: 12px 54px 12px 15px; }
   .topbar .brand { gap: 11px; }
   .topbar .brand svg { width: 36px; height: 36px; }
   .topbar .brand h1 { font-size: clamp(20px, 6vw, 25px); white-space: nowrap; }
-  .topbar .brand small { display: none; }
+  .topbar .brand small { font-size: 12.5px; margin-top: 3px; }
   .topbar .language-globe { position: absolute; top: 5px; right: 6px; }
   body[data-view="form"] .pane-preview { display: none; }
   body[data-view="preview"] .pane-form { display: none; }
@@ -741,7 +749,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><use href="#brand-mark"/></svg>
       <div>
         <h1 lang="en">Act Master</h1>
-        <small>Заполните данные, акт соберётся сам</small>
+        <small>Акты выполненных работ</small>
       </div>
     </div>
     <button type="button" class="language-globe" id="appLanguage" aria-label="Язык" title="Язык" aria-controls="languagePanel" aria-haspopup="dialog" aria-expanded="false">
@@ -784,14 +792,22 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
           <option value="contractors">Подрядчиков</option>
         </select>
       </div>
-      <div class="fld"><label for="agentCity">Город или район</label><input id="agentCity" type="text" maxlength="80" placeholder="Например, Душанбе" required></div>
+      <div class="fld"><label for="agentCity">Город или район</label><input id="agentCity" type="text" maxlength="80" placeholder="Укажите свой город" required></div>
       <div class="fld"><label for="agentTrade">Вид работ</label><input id="agentTrade" type="text" maxlength="120" placeholder="Например, укладка плитки" required></div>
       <p class="hint">Тендеры и контракты — по стране. Компании на карте — рядом с городом.</p>
       <div class="agent-actions">
         <button type="submit" class="btn primary" id="startAgentSearch">Начать поиск</button>
+        <button type="button" class="btn" id="toggleAgentWatch">Включить автопоиск</button>
         <button type="button" class="btn" id="openKnowledge" aria-haspopup="dialog">База знаний</button>
       </div>
     </form>
+    <section class="agent-watch" id="agentWatch" aria-labelledby="agentWatchTitle" hidden>
+      <h3 id="agentWatchTitle">Автопоиск</h3>
+      <p id="agentWatchCriteria"></p>
+      <p id="agentWatchStatus" role="status"></p>
+      <p class="hint">Проверка каждые 15 минут, пока приложение открыто.</p>
+      <div class="agent-actions"><button type="button" class="btn" id="showAgentWatchResults" hidden>Показать подборку</button></div>
+    </section>
     <section class="agent-results" id="agentResults" aria-labelledby="agentResultsTitle" hidden>
       <h3 id="agentResultsTitle" tabindex="-1">Результаты</h3>
       <p id="agentStatus" role="status"></p>
@@ -812,7 +828,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
         <div class="grid">
           <div class="fld"><label for="f-number">Номер акта</label><div class="numbox"><span aria-hidden="true">№</span><input type="text" id="f-number" data-key="number" placeholder="1" inputmode="numeric" autocomplete="off" aria-label="Номер акта, цифры"></div></div>
           <div class="fld"><label for="f-date">Дата</label><input type="date" id="f-date" data-key="date"></div>
-          <div class="fld"><label for="f-city">Город</label><input type="text" id="f-city" data-key="city" autocapitalize="words" autocomplete="off" placeholder="Например: Москва"></div>
+          <div class="fld"><label for="f-city">Город</label><input type="text" id="f-city" data-key="city" autocapitalize="words" autocomplete="off" placeholder="Укажите свой город"></div>
           <div class="fld wide"><label for="f-title">Тема акта (что делали)</label>
             <input type="text" id="f-title" data-key="title" list="titles" placeholder="Например: Ремонт ванной комнаты">
             <datalist id="titles">
@@ -1292,7 +1308,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     s.items = s.items.map(normItem);
     return s;
   }
-  function emptyProfile() { return {draft: null, history: [], ui: {}, preferences: {}, location: null, knowledge: ''}; }
+  function emptyProfile() { return {draft: null, history: [], ui: {}, preferences: {}, location: null, knowledge: '', agentWatch: null}; }
   var state = sample(), workspace = emptyProfile(), activeProfile = null;
   var profileWrite = Promise.resolve(true), profileTimer = null;
 
@@ -1920,7 +1936,8 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     if (document.body.dataset.view === 'agents') openForm();
     else setView('agents');
   });
-  var agentRequest = null, agentResult = null;
+  var agentRequest = null, agentResult = null, agentResultQuery = null;
+  var agentWatchInterval = 15 * 60 * 1000;
   var agentFlow = Array.from($('agentFlow').children);
   function showAgentStep(index, found) {
     agentFlow.forEach(function (step, stepIndex) {
@@ -1930,15 +1947,24 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     });
   }
   function resetAgentSearch() {
-    if (agentRequest) agentRequest.abort();
+    if (agentRequest) agentRequest.request.abort();
     agentRequest = null;
     agentResult = null;
+    agentResultQuery = null;
     $('agentSearch').reset();
     $('startAgentSearch').disabled = false;
     $('agentResults').hidden = true;
     $('agentList').replaceChildren();
     $('agentAttribution').replaceChildren();
     showAgentStep(0);
+    if (workspace.agentWatch) {
+      var query = workspace.agentWatch.query;
+      $('agentRole').value = query.role;
+      $('agentCity').value = query.city;
+      $('agentTrade').value = query.trade;
+      showWatchedAgentResults();
+    }
+    renderAgentWatch();
   }
   function agentLink(url, label, button) {
     var link = document.createElement('a');
@@ -1969,7 +1995,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     var country = typeof Intl.DisplayNames === 'function'
       ? new Intl.DisplayNames([locale.language], {type: 'region'}).of(result.location.code) : result.location.country;
     var place = tenders || contracts ? country : result.location.name;
-    status.textContent = place + ' · ' + (result.items.length
+    status.textContent = [place, agentResultQuery?.trade].filter(Boolean).join(' · ') + ' · ' + (result.items.length
       ? t('В подборке') + ' ' + result.items.length
       : t('В источнике нет подходящих результатов.'));
     attribution.hidden = false;
@@ -1985,6 +2011,12 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       sourceLine.textContent = source + ' · ' + t(tenders
         ? (item.exact ? 'По вашему запросу' : 'Смежная закупка')
         : contracts ? (item.exact ? 'Работы по запросу' : 'Строительный контракт') : item.category);
+      if (sameAgentQuery(agentResultQuery, workspace.agentWatch?.query) && workspace.agentWatch.newIds.includes(item.href)) {
+        var badge = document.createElement('span');
+        badge.className = 'agent-new';
+        badge.textContent = t('Новое');
+        sourceLine.append(badge);
+      }
       detail.textContent = tenders
         ? [item.buyer, t('Приём до') + ' ' + new Date(item.deadline).toLocaleDateString(locale.language === 'tg' ? 'tg-TJ' : 'ru-RU')].filter(Boolean).join(' · ')
         : contracts ? item.work : [place, item.address].filter(Boolean).join(' · ');
@@ -1992,47 +2024,147 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       list.append(card);
     });
   }
-  $('agentSearch').addEventListener('submit', async function (event) {
-    event.preventDefault();
-    if (agentRequest || !activeProfile) return;
+  function readAgentQuery() {
     var city = $('agentCity').value.trim();
     var trade = $('agentTrade').value.trim();
     if (!city || !trade) {
       $(city ? 'agentTrade' : 'agentCity').focus();
+      return null;
+    }
+    return {role: $('agentRole').value, city: city, trade: trade};
+  }
+  function sameAgentQuery(left, right) {
+    return Boolean(left && right && left.role === right.role && left.city === right.city && left.trade === right.trade);
+  }
+  function renderAgentWatch() {
+    var watch = workspace.agentWatch;
+    $('toggleAgentWatch').textContent = t(watch ? 'Остановить автопоиск' : 'Включить автопоиск');
+    $('agentWatch').hidden = !watch;
+    $('showAgentWatchResults').hidden = !watch?.result || agentResult === watch.result;
+    if (!watch) {
+      $('agentWatchCriteria').textContent = '';
+      $('agentWatchStatus').textContent = '';
       return;
     }
-    var role = $('agentRole').value;
-    var request = new AbortController(), button = $('startAgentSearch');
-    agentRequest = request;
-    button.disabled = true;
-    agentResult = {message: 'Проверяем открытые источники…'};
-    showAgentStep(1);
+    var query = watch.query;
+    var role = t(query.role === 'clients' ? 'Заказчики и тендеры' : 'Подрядчики');
+    $('agentWatchCriteria').textContent = [role, query.city, query.trade].join(' · ');
+    var checking = agentRequest && agentRequest.watch === watch;
+    var status = watch.checkedAt
+      ? t('Последняя проверка') + ' ' + new Date(watch.checkedAt).toLocaleString(locale.language, {dateStyle: 'short', timeStyle: 'short'})
+      : t('Первая проверка ещё не завершена.');
+    if (checking) status += ' · ' + t('Проверяем открытые источники…');
+    else if (watch.error) status += ' · ' + t(watch.error);
+    else if (watch.checkedAt) status += ' · ' + t('Новых результатов') + ' ' + watch.newIds.length;
+    $('agentWatchStatus').textContent = status;
+  }
+  function showWatchedAgentResults() {
+    var watch = workspace.agentWatch;
+    if (!watch?.result) return;
+    agentResult = watch.result;
+    agentResultQuery = watch.query;
+    showAgentStep(2, agentResult.items.length > 0);
     renderAgentResults();
+    renderAgentWatch();
+  }
+  async function runAgentSearch(query, manual) {
+    if (agentRequest || !activeProfile) return;
+    var watch = sameAgentQuery(query, workspace.agentWatch?.query) ? workspace.agentWatch : null;
+    var request = new AbortController(), button = $('startAgentSearch');
+    var run = {request: request, watch: watch};
+    agentRequest = run;
+    button.disabled = true;
+    var showResults = manual || !agentResultQuery || sameAgentQuery(agentResultQuery, query);
+    if (showResults && (manual || !watch?.result)) {
+      agentResultQuery = query;
+      agentResult = {message: 'Проверяем открытые источники…'};
+      showAgentStep(1);
+      renderAgentResults();
+    }
+    if (watch) watch.attemptedAt = Date.now();
+    renderAgentWatch();
     var timer = setTimeout(function () { request.abort(); }, 23000);
+    var found, message;
     try {
-      var found = await window.actAgentSearch.search(role, city, trade, request.signal);
-      if (agentRequest !== request) return;
-      agentResult = found.location ? found : {message: 'Город не найден. Добавьте название страны.'};
-      showAgentStep(found.location ? 2 : 0, found.items.length > 0);
+      found = await window.actAgentSearch.search(query.role, query.city, query.trade, request.signal);
+      if (!found.location) message = 'Город не найден. Добавьте название страны.';
     } catch (error) {
-      if (agentRequest !== request) return;
-      agentResult = {message: navigator.onLine
+      message = navigator.onLine
         ? 'Источник временно недоступен. Попробуйте ещё раз.'
-        : 'Для поиска нужно подключение к интернету.'};
-      showAgentStep(0);
+        : 'Для поиска нужно подключение к интернету.';
     } finally {
       clearTimeout(timer);
-      if (agentRequest === request) {
-        agentRequest = null;
-        button.disabled = false;
-        renderAgentResults();
-        if (agentResult.items?.length && document.body.dataset.view === 'agents') {
-          $('agentResultsTitle').focus({preventScroll: true});
-          $('agentResults').scrollIntoView({block: 'start'});
-        }
+    }
+    if (agentRequest !== run) return;
+    agentRequest = null;
+    button.disabled = false;
+    if (watch && workspace.agentWatch === watch) {
+      watch.error = message || '';
+      if (!message) {
+        var ids = found.items.map(function (item) { return item.href; });
+        watch.newIds = watch.checkedAt ? ids.filter(function (id) { return !watch.seen.includes(id); }) : [];
+        watch.seen = Array.from(new Set(ids.concat(watch.seen))).slice(0, 120);
+        watch.result = found;
+        watch.checkedAt = Date.now();
+      }
+      queueProfileWrite();
+    }
+    if (showResults) {
+      agentResultQuery = query;
+      agentResult = message ? ((!manual && watch?.result) || {message: message}) : found;
+      showAgentStep(agentResult.items ? 2 : 0, agentResult.items?.length > 0);
+      renderAgentResults();
+      if (manual && agentResult.items?.length && document.body.dataset.view === 'agents') {
+        $('agentResultsTitle').focus({preventScroll: true});
+        $('agentResults').scrollIntoView({block: 'start'});
       }
     }
+    renderAgentWatch();
+  }
+  function checkAgentWatch() {
+    var watch = workspace.agentWatch;
+    if (!watch || !activeProfile || $('actApp').hidden || document.visibilityState !== 'visible' || !navigator.onLine) return;
+    if (Date.now() - watch.attemptedAt >= agentWatchInterval) runAgentSearch(watch.query, false);
+  }
+  $('agentSearch').addEventListener('submit', function (event) {
+    event.preventDefault();
+    var query = readAgentQuery();
+    if (query) runAgentSearch(query, true);
   });
+  $('toggleAgentWatch').addEventListener('click', function () {
+    if (!activeProfile) return;
+    if (workspace.agentWatch) {
+      var watch = workspace.agentWatch;
+      workspace.agentWatch = null;
+      if (agentRequest?.watch === watch) {
+        agentRequest.request.abort();
+        agentRequest = null;
+        $('startAgentSearch').disabled = false;
+        if (!agentResult?.items) {
+          agentResult = null;
+          agentResultQuery = null;
+          $('agentResults').hidden = true;
+          showAgentStep(0);
+        }
+      }
+      if (agentResult) renderAgentResults();
+    } else {
+      if (!$('agentSearch').reportValidity()) return;
+      var query = readAgentQuery();
+      if (!query) return;
+      workspace.agentWatch = {query: query, attemptedAt: 0, checkedAt: 0, seen: [], newIds: [], result: null};
+      checkAgentWatch();
+    }
+    renderAgentWatch();
+    writeProfile();
+  });
+  $('showAgentWatchResults').addEventListener('click', function () {
+    showWatchedAgentResults();
+    $('agentResultsTitle').focus({preventScroll: true});
+    $('agentResults').scrollIntoView({block: 'start'});
+  });
+  setInterval(checkAgentWatch, 30000);
+  window.addEventListener('online', checkAgentWatch);
   $('btnHide').addEventListener('click', function () { $('banner').hidden = true; });
   $('workSearch').addEventListener('input', renderWorks);
   $('btnCopy').addEventListener('click', function () {
@@ -2351,6 +2483,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     $('actApp').hidden = false;
     $('bar').hidden = false;
     restoreLocation();
+    checkAgentWatch();
   }
   function enterProfile(session, data) {
     activeProfile = session;
@@ -2592,6 +2725,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       languagePanel.close();
       locale.set(button.dataset.language);
       renderAgentResults();
+      renderAgentWatch();
       try { localStorage.setItem(languageKey, locale.language); } catch (error) {}
       if (!activeProfile) {
         var entered = accessCode.value, repeated = confirmCode.value;
@@ -2680,7 +2814,10 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     flush();
   }
   window.addEventListener('pagehide', saveProgress);
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') saveProgress(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') saveProgress();
+    else checkAgentWatch();
+  });
 
   /* Старт */
   bindMeta(); bindControls(); initFold();
