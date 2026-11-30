@@ -106,20 +106,24 @@ button:not(:disabled):active { transform: scale(.96); }
 .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .language-globe {
   display: inline-grid; place-items: center; flex: none; position: relative; z-index: 1;
-  width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255,255,255,.19); border-radius: 12px;
-  background: rgba(20,20,24,.48); color: #fff4e0;
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: #fff4e0;
   cursor: pointer;
 }
-.language-globe svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.65; }
+.language-globe::before {
+  content: ""; grid-area: 1 / 1; width: 28px; height: 28px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.19); background: rgba(20,20,24,.48);
+}
+.language-globe svg { grid-area: 1 / 1; position: relative; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.65; }
 .language-panel {
-  position: fixed; inset: var(--language-top, 12px) auto auto var(--language-left, 12px);
-  margin: 0; width: 164px; max-width: calc(100vw - 24px); padding: 5px;
+  position: fixed; inset: var(--language-top, 12px) var(--language-right, 12px) auto auto;
+  margin: 0; width: 132px; max-width: calc(100vw - 24px); padding: 4px;
   border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); box-shadow: var(--shadow);
 }
 .language-panel::backdrop { background: transparent; }
 .language-panel button {
   display: block; width: 100%; text-align: left; padding: 0 9px; min-height: 44px; border: 0;
-  border-radius: 8px; background: none; color: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  border-radius: 8px; background: none; color: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
 }
 .language-panel button[aria-pressed="true"] { background: var(--surface-2); color: var(--accent-ink); }
 .topbar .brand { flex: 1 1 150px; }
@@ -299,9 +303,9 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .7; }
 
 /* Навигация на телефоне */
 .bar {
-  position: fixed; left: 50%; bottom: max(5px, env(safe-area-inset-bottom, 0px)); z-index: 20;
-  transform: translateX(-50%); width: min(480px, calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
-  padding: 6px; border: 1px solid var(--line); border-radius: 27px;
+  position: fixed; left: 50%; bottom: calc(9px + env(safe-area-inset-bottom, 0px)); z-index: 20;
+  transform: translateX(-50%); width: min(400px, calc(100% - 38px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  padding: 5px; border: 1px solid var(--line); border-radius: 29px;
   background: var(--surface);
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   -webkit-backdrop-filter: blur(22px) saturate(1.35);
@@ -312,15 +316,17 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .7; }
 .bar.is-tucked:not(:has(:focus-visible)) { opacity: 0; transform: translate(-50%, calc(100% + 24px)); pointer-events: none; }
 .bar nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
 .nav-btn {
-  display: grid; place-items: center; min-height: 49px; min-width: 44px;
+  position: relative; display: grid; place-items: center; min-height: 49px; min-width: 44px;
   padding: 0; border: 0; border-radius: 21px; background: transparent;
   color: var(--muted); cursor: pointer;
 }
-.nav-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.nav-btn[aria-current="page"], .nav-btn[aria-expanded="true"] {
+.nav-btn svg { position: relative; width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.nav-btn[aria-current="page"], .nav-btn[aria-expanded="true"] { color: var(--accent-ink); }
+.nav-btn[aria-current="page"]::before, .nav-btn[aria-expanded="true"]::before {
+  content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 41px; height: 41px; border-radius: 50%; pointer-events: none;
   background: var(--surface-2);
   background: color-mix(in srgb, var(--accent) 19%, var(--surface));
-  color: var(--accent-ink);
 }
 
 .toast {
@@ -424,21 +430,18 @@ select { -webkit-appearance: none; appearance: none; background-image: url("data
 body[data-view="history"] .layout, body[data-view="history"] .banner, body[data-view="history"] .brand small { display: none; }
 body:not([data-view="history"]) .history { display: none; }
 @media (max-width: 480px) {
-  .topbar { padding: 16px; }
-  .brand h1 { font-size: 24px; }
   .card > summary { padding: 14px 16px; }
   .card-body { padding: 0 16px 16px; }
   .btn { min-height: 44px; }
 }
 
 @media (max-width: 979px) {
-  .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
-  .topbar .brand, .topbar .brand > div { display: contents; }
-  .topbar .brand svg, .topbar .brand h1 { grid-area: 1 / 1; position: relative; z-index: 1; }
-  .topbar .brand svg { width: 30px; height: 30px; }
-  .topbar .brand h1 { margin-inline-start: 37px; font-size: clamp(18px, 5.5vw, 23px); white-space: nowrap; }
-  .topbar .brand small { grid-area: 2 / 1 / 3 / 3; position: relative; z-index: 1; margin: 0; }
-  .topbar .language-globe { grid-area: 1 / 2; }
+  .topbar { min-height: 60px; padding: 10px 56px 10px 12px; }
+  .topbar .brand { gap: 9px; }
+  .topbar .brand svg { width: 32px; height: 32px; }
+  .topbar .brand h1 { font-size: clamp(20px, 6vw, 25px); white-space: nowrap; }
+  .topbar .brand small { display: none; }
+  .topbar .language-globe { position: absolute; top: 3px; right: 5px; }
   body[data-view="form"] .pane-preview { display: none; }
   body[data-view="preview"] .pane-form { display: none; }
   body[data-view="preview"] .banner, body[data-view="preview"] .top-actions, body[data-view="preview"] .brand small { display: none; }
@@ -2328,8 +2331,8 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   var languagePanel = $('languagePanel');
   function openLanguage(event) {
     var bounds = event.currentTarget.getBoundingClientRect();
-    languagePanel.style.setProperty('--language-left', Math.max(12, Math.min(bounds.right - 164, innerWidth - 176)) + 'px');
-    languagePanel.style.setProperty('--language-top', Math.max(12, Math.min(bounds.bottom + 6, innerHeight - 112)) + 'px');
+    languagePanel.style.setProperty('--language-right', Math.max(12, document.documentElement.clientWidth - bounds.right + 8) + 'px');
+    languagePanel.style.setProperty('--language-top', Math.max(12, Math.min(bounds.bottom + 3, innerHeight - 110)) + 'px');
     event.currentTarget.setAttribute('aria-expanded', 'true');
     languagePanel.showModal();
   }
