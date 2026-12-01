@@ -23,6 +23,25 @@
 Архив актов|Бойгонии санадҳо
 Настройки|Танзимот
 Агенты|Ёварон
+Акты|Санадҳо
+Текущий акт|Санади ҷорӣ
+Отчёт|Ҳисобот
+ИИ|Зеҳни сунъӣ
+Поиск в архиве|Ҷустуҷӯ дар бойгонӣ
+Номер, заказчик или объект|Рақам, фармоишгар ё иншоот
+Дата с|Сана аз
+Дата по|Сана то
+Статус оплаты|Ҳолати пардохт
+Оплачен|Пардохт шуд
+Страна объекта|Кишвари иншоот
+Россия · RUB|Русия · RUB
+Язык документа|Забони санад
+Как в приложении|Мисли барнома
+Команда|Гурӯҳ
+Канал|Манбаъ
+Срок оплаты|Муҳлати пардохт
+Клиенты и работа|Фармоишгарон ва кор
+Ближайший замер|Ченкунии наздиктарин
 Работа на стройке в вашем городе|Кори сохтмонӣ дар шаҳри шумо
 Этапы поиска|Марҳилаҳои ҷустуҷӯ
 Запрос|Дархост
@@ -581,6 +600,118 @@ PDF готов|PDF омода аст
 без лифта|Бе лифт
 с лифтом|Бо лифт`.split('\n').map(line => line.split('|')));
 
+  const uzbek = new Map(`Вход|Kirish
+Код входа|Kirish kodi
+Создайте код входа|Kirish kodini yarating
+Вход в профиль|Profilga kirish
+Новый код|Yangi kod
+Повторите код|Kodni takrorlang
+Войти|Kirish
+Сохранить и войти|Saqlash va kirish
+От 4 до 12 цифр. У каждого профиля свой код.|4 dan 12 gacha raqam. Har profilning o‘z kodi bor.
+Введите свой код, чтобы открыть свои акты.|Dalolatnomalarni ochish uchun kodingizni kiriting.
+Создать отдельный профиль|Alohida profil yaratish
+Войти в существующий профиль|Mavjud profilga kirish
+Главная|Bosh sahifa
+Акты|Dalolatnomalar
+Акты выполненных работ|Bajarilgan ishlar dalolatnomalari
+Текущий акт|Joriy dalolatnoma
+Отчёт|Hisobot
+Архив|Arxiv
+Архив актов|Dalolatnomalar arxivi
+ИИ|Sun’iy intellekt
+Агенты|Agentlar
+Настройки|Sozlamalar
+Язык|Til
+Свернуть всё|Hammasini yig‘ish
+Развернуть всё|Hammasini ochish
+Новый акт|Yangi dalolatnoma
+Сохранить акт|Dalolatnomani saqlash
+Об акте|Dalolatnoma haqida
+Номер акта|Dalolatnoma raqami
+Номер, заказчик или объект|Raqam, buyurtmachi yoki obyekt
+Поиск в архиве|Arxivdan qidirish
+Статус оплаты|To‘lov holati
+Оплачен|To‘langan
+Дата с|Boshlanish sanasi
+Дата по|Tugash sanasi
+Дата|Sana
+Страна объекта|Obyekt mamlakati
+Россия · RUB|Rossiya · RUB
+Тоҷикистон · TJS|Tojikiston · TJS
+Язык документа|Hujjat tili
+Как в приложении|Ilova bilan bir xil
+Город|Shahar
+Укажите свой город|Shaharni kiriting
+Команда|Jamoa
+Канал|Kanal
+Срок оплаты|To‘lov muddati
+Клиенты и работа|Mijozlar va ish
+Ближайший замер|Yaqin o‘lchov tashrifi
+Тема акта (что делали)|Dalolatnoma mavzusi
+Объект и заказчик|Obyekt va buyurtmachi
+Объект|Obyekt
+Заказчик|Buyurtmachi
+Исполнитель|Ijrochi
+Адрес:|Manzil:
+Заказчик:|Buyurtmachi:
+Данные акта|Dalolatnoma ma’lumotlari
+Итоги и условия|Hisob va shartlar
+Шаблон акта|Dalolatnoma shabloni
+Деловой|Rasmiy
+Компактный|Ixcham
+Скачать или отправить PDF|PDF yuklab olish yoki yuborish
+Скачать PDF-файл|PDF faylni yuklab olish
+Отправить только PDF|Faqat PDF yuborish
+Скачать картинку|Rasmni yuklab olish
+Копировать текст|Matnni nusxalash
+Подтвердить|Tasdiqlash
+Открыть|Ochish
+Все|Hammasi
+Подтверждён|Tasdiqlangan
+Сохранено:|Saqlangan:
+Пока пусто|Hozircha bo‘sh
+Подтверждённые акты появятся здесь.|Tasdiqlangan dalolatnomalar shu yerda ko‘rinadi.
+Акт выполненных работ|Bajarilgan ishlar dalolatnomasi
+Исполнитель выполнил, а Заказчик принял следующие работы:|Ijrochi quyidagi ishlarni bajardi, buyurtmachi esa qabul qildi:
+Работы выполнены в полном объёме. Заказчик осмотрел результат и претензий по объёму, качеству и срокам не имеет.|Ishlar to‘liq bajarildi. Buyurtmachi natijani ko‘rdi va hajm, sifat hamda muddatlar bo‘yicha e’tirozi yo‘q.
+Гарантия на выполненные работы:|Bajarilgan ishlar uchun kafolat:
+Примечания|Izohlar
+Тема работ|Ish mavzusi
+Работы пока не добавлены|Ishlar hali kiritilmagan
+Наименование работ|Ish nomi
+Ед.|Birlik
+ед.|birlik
+Кол-во|Miqdor
+Цена|Narx
+Сумма|Summa
+Итого|Jami
+Скидка|Chegirma
+Аванс получен|Bo‘nak olindi
+К оплате|To‘lanadigan summa
+К оплате прописью:|To‘lov so‘z bilan:
+Акт подтверждён|Dalolatnoma tasdiqlandi
+подпись|imzo
+работа|ish
+за всю работу|butun ish uchun
+г.|sh.
+от|sana
+мес.|oy
+пог. м|pog. m
+шт.|dona
+ч|soat
+Точка подключения|Ulanish nuqtasi
+Укладка плитки на стены|Devorga kafel yotqizish
+Диагональная укладка плитки|Kafelni diagonal yotqizish
+Запил кромки плитки под 45°|Kafel qirrasini 45° burchakda kesish
+Установка раковины|Rakovina o‘rnatish
+База знаний|Bilim bazasi
+Обновить сайт|Saytni yangilash
+Оформление|Ko‘rinish
+Фон приложения|Ilova foni
+Цвет кнопок|Tugmalar rangi
+Шрифт приложения|Ilova shrifti
+Анимации|Animatsiyalar`.split('\n').map(line => line.split('|')));
   let language = 'ru';
   let sources;
   const months = 'январ феврал март апрел май июн июл август сентябр октябр ноябр декабр'.split(' ');
@@ -607,6 +738,7 @@ PDF готов|PDF омода аст
       ? part : part.endsWith('ӣ') ? part.slice(0, -1) + 'ию' : part + 'у').join(' ');
   }
   function t(value) {
+    if (language === 'uz') return uzbek.get(value) || value;
     if (language !== 'tg' || !value) return value;
     const translated = messages.get(value);
     if (translated) return translated;
@@ -622,7 +754,7 @@ PDF готов|PDF омода аст
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode;
-      if (node.parentElement.closest('script, style') || !messages.has(node.data.trim())) continue;
+      if (node.parentElement.closest('script, style') || !(messages.has(node.data.trim()) || uzbek.has(node.data.trim()))) continue;
       const original = node.data;
       records.push(() => { node.data = original.replace(original.trim(), t(original.trim())); });
     }
@@ -630,7 +762,7 @@ PDF готов|PDF омода аст
       for (const attribute of ['aria-label', 'placeholder', 'title', 'alt', 'value']) {
         if (attribute === 'value' && !element.matches('datalist option')) continue;
         const original = element.getAttribute(attribute);
-        if (messages.has(original)) records.push(() => element.setAttribute(attribute, t(original)));
+        if (messages.has(original) || uzbek.has(original)) records.push(() => element.setAttribute(attribute, t(original)));
       }
     });
     return records;
@@ -639,15 +771,38 @@ PDF готов|PDF омода аст
   window.actLocale = {
     t,
     tajikDate(day, month, year) { return day + ' ' + months[month - 1] + 'и соли ' + year; },
-    tajikMoney(value) {
+    tajikMoney(value, currency) {
       const cents = Math.round(value * 100);
       const whole = numberWords(Math.floor(cents / 100));
-      return whole.charAt(0).toUpperCase() + whole.slice(1) + ' рубл ' + String(cents % 100).padStart(2, '0') + ' копейка';
+      return whole.charAt(0).toUpperCase() + whole.slice(1) + (currency === 'TJS' ? ' сомонӣ ' : ' рубл ') +
+        String(cents % 100).padStart(2, '0') + (currency === 'TJS' ? ' дирам' : ' копейка');
+    },
+    uzbekMoney(value, currency) {
+      const units = ['', 'bir', 'ikki', 'uch', 'to‘rt', 'besh', 'olti', 'yetti', 'sakkiz', 'to‘qqiz'];
+      const tens = ['', 'o‘n', 'yigirma', 'o‘ttiz', 'qirq', 'ellik', 'oltmish', 'yetmish', 'sakson', 'to‘qson'];
+      function words(number) {
+        if (!number) return 'nol';
+        const parts = [];
+        for (const [size, name] of [[1e9,'milliard'],[1e6,'million'],[1e3,'ming'],[100,'yuz']]) {
+          const amount = Math.floor(number / size);
+          if (amount) parts.push(words(amount), name);
+          number %= size;
+        }
+        return parts.concat(tens[Math.floor(number/10)],units[number%10]).filter(Boolean).join(' ');
+      }
+      const cents = Math.round(value*100), text = words(Math.floor(cents/100));
+      return text[0].toUpperCase() + text.slice(1) + (currency === 'TJS' ? ' somoniy ' : ' rubl ') +
+        String(cents%100).padStart(2,'0') + (currency === 'TJS' ? ' diram' : ' kopeyka');
+    },
+    withLanguage(value, callback) {
+      const before = language;
+      language = ['ru','tg','uz'].includes(value) ? value : before;
+      try { return callback(); } finally { language = before; }
     },
     get language() { return language; },
     set(value) {
       if (!sources) sources = rememberMarkup();
-      language = value === 'tg' ? 'tg' : 'ru';
+      language = ['ru','tg','uz'].includes(value) ? value : 'ru';
       document.documentElement.lang = language;
       sources.forEach(apply => apply());
       document.querySelectorAll('[data-language]').forEach(button => {

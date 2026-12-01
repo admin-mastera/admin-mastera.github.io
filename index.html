@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="report.css?v=25">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Act Master</title>
@@ -525,8 +526,6 @@ body[data-motion="off"] :is(.knowledge-panel[open], .knowledge-guide details[ope
   body[data-view="form"] .pane-preview { display: none; }
   body[data-view="preview"] .pane-form { display: none; }
   body[data-view="preview"] .banner, body[data-view="preview"] .top-actions, body[data-view="preview"] .brand small { display: none; }
-  body[data-view="history"] .topbar { display: none; }
-  body[data-view="history"] .history { padding-top: 16px; }
   .top-actions, .desktop-action { display: none; }
 }
 @media (min-width: 980px) {
@@ -534,9 +533,6 @@ body[data-motion="off"] :is(.knowledge-panel[open], .knowledge-guide details[ope
   .layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: start; }
   .pane-preview { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
   .act-card { display: none; }
-  body[data-view="history"] .topbar { background: none; border: 0; padding: 0; }
-  body[data-view="history"] .topbar::after, body[data-view="history"] .topbar .brand { display: none; }
-  body[data-view="history"] .topbar .btn { background: var(--surface); color: var(--fg); border-color: var(--line); }
   .bar { display: none; }
   .toast { bottom: 24px; }
 }
@@ -728,8 +724,9 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
 </style>
 <script src="welcome.js" defer></script>
 <script src="vault.js"></script>
-<script src="locale.js?v=24"></script>
+<script src="locale.js?v=25"></script>
 <script src="agents.js?v=24"></script>
+<script src="report.js?v=25"></script>
 </head>
 <body class="access-locked">
 <canvas id="welcomeScene" class="welcome-scene" aria-hidden="true"></canvas>
@@ -788,8 +785,10 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-globe"/></svg>
     </button>
     <div class="top-actions">
-      <button type="button" class="btn desktop-action" id="btnAgents" aria-pressed="false">Агенты</button>
-      <button type="button" class="btn desktop-action" id="btnHistory">Архив</button>
+      <button type="button" class="btn desktop-action" id="btnDesktopHome">Главная</button>
+      <button type="button" class="btn desktop-action" id="btnHistory">Акты</button>
+      <button type="button" class="btn desktop-action" id="btnDesktopReport">Отчёт</button>
+      <button type="button" class="btn desktop-action" id="btnAgents" aria-pressed="false">ИИ</button>
       <button type="button" class="btn desktop-action" id="btnSettings" aria-haspopup="dialog">Настройки</button>
     </div>
   </header>
@@ -799,10 +798,25 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     <button type="button" class="btn" id="btnHide">Скрыть</button>
   </div>
 
+  <nav class="act-switch" aria-label="Акты">
+    <button type="button" class="btn" id="showCurrentAct" aria-pressed="true">Текущий акт</button>
+    <button type="button" class="btn" id="navArchive" aria-pressed="false">Архив</button>
+  </nav>
+  <section id="homeWork" class="home-work">
+    <button type="button" class="btn" id="homeWorkButton">Клиенты и работа</button>
+    <p class="hint" id="homeNextMeasure" hidden></p>
+  </section>
+  <section class="report" id="report"></section>
   <section class="history" id="history" aria-label="Архив актов">
     <div class="h-head">
       <span class="section-icon"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-archive"/></svg></span>
       <div><h2>Архив актов</h2><p class="hint" id="histCount"></p></div>
+    </div>
+    <div class="archive-filters">
+      <div class="fld"><label for="archiveQuery">Поиск в архиве</label><input type="text" id="archiveQuery" placeholder="Номер, заказчик или объект"></div>
+      <div class="fld"><label for="archiveFrom">Дата с</label><input type="date" id="archiveFrom"></div>
+      <div class="fld"><label for="archiveTo">Дата по</label><input type="date" id="archiveTo"></div>
+      <div class="fld"><label for="archiveStatus">Статус оплаты</label><select id="archiveStatus"><option value="">Все</option><option value="open">К оплате</option><option value="paid">Оплачен</option></select></div>
     </div>
     <div class="h-list" id="histList"></div>
   </section>
@@ -865,7 +879,12 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
         <div class="grid">
           <div class="fld"><label for="f-number">Номер акта</label><div class="numbox"><span aria-hidden="true">№</span><input type="text" id="f-number" data-key="number" placeholder="1" inputmode="numeric" autocomplete="off" aria-label="Номер акта, цифры"></div></div>
           <div class="fld"><label for="f-date">Дата</label><input type="date" id="f-date" data-key="date"></div>
-          <div class="fld"><label for="f-city">Город</label><input type="text" id="f-city" data-key="city" autocapitalize="words" autocomplete="off" placeholder="Укажите свой город"></div>
+          <div class="fld"><label for="f-country">Страна объекта</label><select id="f-country" data-key="country"><option value="RU">Россия · RUB</option><option value="TJ">Тоҷикистон · TJS</option></select></div>
+          <div class="fld"><label for="f-doc-language">Язык документа</label><select id="f-doc-language" data-key="docLanguage"><option value="">Как в приложении</option><option value="ru">Русский</option><option value="tg">Тоҷикӣ</option><option value="uz">O‘zbekcha</option></select></div>
+          <div class="fld"><label for="f-city">Город</label><input type="text" id="f-city" data-key="city" list="objectCities" autocapitalize="words" autocomplete="off" placeholder="Укажите свой город"><datalist id="objectCities"></datalist></div>
+          <div class="fld"><label for="f-team">Команда</label><input type="text" id="f-team" data-key="team" maxlength="80"></div>
+          <div class="fld"><label for="f-channel">Канал</label><input type="text" id="f-channel" data-key="channel" maxlength="80"></div>
+          <div class="fld"><label for="f-due">Срок оплаты</label><input type="date" id="f-due" data-key="due"></div>
           <div class="fld wide"><label for="f-title">Тема акта (что делали)</label>
             <input type="text" id="f-title" data-key="title" list="titles" placeholder="Например: Ремонт ванной комнаты">
             <datalist id="titles">
@@ -984,13 +1003,13 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     <button class="nav-btn" type="button" id="navHome" data-nav="form" aria-current="page" aria-label="Главная" title="Главная">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/></svg>
     </button>
-    <button class="nav-btn" type="button" id="btnView" data-nav="preview" aria-label="Показать акт" title="Акт">
+    <button class="nav-btn" type="button" id="btnView" data-nav="preview" aria-label="Акты" title="Акты">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-document"/></svg>
     </button>
-    <button class="nav-btn" type="button" id="navArchive" data-nav="history" aria-label="Архив" title="Архив">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-archive"/></svg>
+    <button class="nav-btn" type="button" id="navReport" data-nav="report" aria-label="Отчёт" title="Отчёт">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 16V11m6 5V5m6 11V8"/></svg>
     </button>
-    <button class="nav-btn" type="button" id="navAgents" data-nav="agents" aria-label="Агенты" aria-describedby="agentNavStatus" title="Агенты">
+    <button class="nav-btn" type="button" id="navAgents" data-nav="agents" aria-label="ИИ" aria-describedby="agentNavStatus" title="ИИ">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-agents"/></svg>
     </button>
     <button class="nav-btn" type="button" id="navSettings" aria-haspopup="dialog" aria-expanded="false" aria-label="Настройки" title="Настройки">
@@ -1003,6 +1022,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
 <dialog id="languagePanel" class="language-panel" aria-label="Язык">
   <button type="button" data-language="ru" lang="ru" aria-pressed="true">Русский</button>
   <button type="button" data-language="tg" lang="tg" aria-pressed="false">Тоҷикӣ</button>
+  <button type="button" data-language="uz" lang="uz" aria-pressed="false">O‘zbekcha</button>
 </dialog>
 <dialog id="settingsPanel" class="settings-panel" aria-labelledby="settingsTitle">
   <div class="settings-head">
@@ -1272,7 +1292,10 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   }
   function catName(id) { for (var i = 0; i < CAT.length; i++) if (CAT[i].id === id) return CAT[i].name; return 'Прочее'; }
 
-  var CUR = { rub: { label: 'руб.', words: ['рубль', 'рубля', 'рублей'], cents: ['копейка', 'копейки', 'копеек'], dec: 2 } };
+  var CUR = {
+    rub: { code: 'RUB', label: 'руб.', words: ['рубль', 'рубля', 'рублей'], cents: ['копейка', 'копейки', 'копеек'], dec: 2 },
+    tjs: { code: 'TJS', label: 'TJS', words: ['сомони', 'сомони', 'сомони'], cents: ['дирам', 'дирама', 'дирамов'], dec: 2 }
+  };
 
   /* Утилиты */
   function $(id) { return document.getElementById(id); }
@@ -1285,6 +1308,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     var p = iso.split('-').map(Number);
     if (p.length < 3 || !p[0]) return '';
     if (locale.language === 'tg') return locale.tajikDate(p[2], p[1], p[0]);
+    if (locale.language === 'uz') return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('uz-UZ', {day:'numeric',month:'long',year:'numeric'});
     return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\s*г\.?$/, '') + ' г.';
   }
   function copyOf(x) { return JSON.parse(JSON.stringify(x)); }
@@ -1324,7 +1348,8 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   }
   function moneyWords(x, cur) {
     if (x >= 1e12) return '';
-    if (locale.language === 'tg') return locale.tajikMoney(x);
+    if (locale.language === 'tg') return locale.tajikMoney(x, cur.code);
+    if (locale.language === 'uz') return locale.uzbekMoney(x, cur.code);
     var rounded = cur.dec ? Math.round(x * 100) / 100 : Math.round(x);
     var whole = Math.floor(rounded), cents = cur.dec ? Math.round((rounded - whole) * 100) : 0;
     var s = intWords(whole);
@@ -1334,7 +1359,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   }
 
   /* Расчёты */
-  function cur() { return CUR.rub; }
+  function cur(meta) { return (meta || state.meta).country === 'TJ' ? CUR.tjs : CUR.rub; }
   function round(x) { return Math.round(x * 100) / 100; }
   function money(x) { return round(x).toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
   function qtyFmt(v) { return num(v).toLocaleString('ru-RU', { maximumFractionDigits: 8 }); }
@@ -1346,7 +1371,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     if (!q) return '—';
     var f = FORMS[it.unit], word = it.unit;
     if (f) word = q === Math.floor(q) ? plural(q, f) : f[1];
-    return qtyFmt(it.qty) + ' ' + (locale.language === 'tg' ? t(it.unit) : word);
+    return qtyFmt(it.qty) + ' ' + (locale.language === 'ru' ? word : t(it.unit));
   }
   function detailText(it) {
     return [(it.places || []).map(t).join(', '), (it.tags || []).map(t).join(', '), String(it.note || '').trim()].filter(Boolean).join(' · ');
@@ -1371,7 +1396,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     return it;
   }
   function blankMeta() {
-    return { number: '1', date: todayISO(), title: '', currency: 'rub', city: '', address: '', client: '', clientPhone: '', worker: '', workerPhone: '', discount: '', advance: '', warranty: '12', notes: '', template: 'business', signMode: 'line', workerOk: false, clientOk: false, docTitle: '', intro: '', closing: '' };
+    return { number: '1', date: todayISO(), title: '', country: 'RU', docLanguage: '', currency: 'rub', city: '', team: '', channel: '', due: '', address: '', client: '', clientPhone: '', worker: '', workerPhone: '', discount: '', advance: '', warranty: '12', notes: '', template: 'business', signMode: 'line', workerOk: false, clientOk: false, docTitle: '', intro: '', closing: '' };
   }
   function sample() {
     function it(cat, name, unit, qty, price, places, tags) {
@@ -1380,7 +1405,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     }
     return {
       id: uid(), sample: true, cats: ['tile'],
-      meta: { number: '1', date: todayISO(), title: 'Ремонт ванной комнаты', currency: 'rub', city: 'Москва',
+      meta: { number: '1', date: todayISO(), title: 'Ремонт ванной комнаты', country: 'RU', currency: 'rub', city: 'Москва',
         address: 'ул. Примерная, д. 1, кв. 1', client: 'Иванов Иван Иванович', clientPhone: '+7 900 000-00-00',
         worker: 'Исполнитель (пример)', workerPhone: '+7 900 000-00-01', discount: '', advance: '10 000',
         warranty: '12', notes: 'Плитка и клей предоставлены заказчиком.', template: 'business', signMode: 'line', workerOk: true, clientOk: false },
@@ -1401,7 +1426,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     s.items = s.items.map(normItem);
     return s;
   }
-  function emptyProfile() { return {draft: null, history: [], ui: {}, preferences: {}, location: null, knowledge: '', agentWatch: null}; }
+  function emptyProfile() { return {draft: null, history: [], ui: {}, preferences: {}, location: null, knowledge: '', agentWatch: null, reportRecords: []}; }
   var state = sample(), workspace = emptyProfile(), activeProfile = null;
   var profileWrite = Promise.resolve(true), profileTimer = null;
 
@@ -1428,6 +1453,34 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     if (meta.confirmations) return !!(meta.confirmations.workerOk && meta.confirmations.clientOk);
     return meta.signMode === 'check' && !!(meta.workerOk && meta.clientOk);
   }
+  function reportData() {
+    var objects = loadHist().map(function (act) {
+      var meta = act.meta, country = meta.country || 'RU';
+      var accepted = actIsConfirmed(meta) ? (meta.confirmedAt
+        ? new Intl.DateTimeFormat('sv-SE', {timeZone: country === 'TJ' ? 'Asia/Dushanbe' : 'Europe/Moscow',
+            year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date(meta.confirmedAt)) : meta.date) : '';
+      var totals = calc(act);
+      return {id:act.id, name:meta.title || '№ ' + meta.number, country:country, city:meta.city, team:meta.team,
+        channel:meta.channel, due:meta.due, currency:cur(meta).code, accepted:accepted, cents:Math.max(0,Math.round((totals.total-totals.discount)*100))};
+    });
+    return {objects:objects, records:workspace.reportRecords, watch:workspace.agentWatch};
+  }
+  function renderHomeWork() {
+    var today = todayISO();
+    var measure = workspace.reportRecords.filter(function (row) { return row.kind === 'measure' && row.date >= today; })
+      .sort(function (a,b) { return a.date.localeCompare(b.date); })[0];
+    $('homeNextMeasure').hidden = !measure;
+    if (measure) $('homeNextMeasure').textContent = [t('Ближайший замер'), fmtDate(measure.date), measure.name || measure.city].filter(Boolean).join(' · ');
+  }
+  var reportPage = window.actReport.mount($('report'), reportData, async function (record) {
+    if (!activeProfile) return false;
+    var profile = workspace, before = profile.reportRecords;
+    if (before.some(function (row) { return row.id === record.id; })) return true;
+    profile.reportRecords = before.concat(record);
+    var saved = await writeProfile();
+    if (!saved && profile === workspace && profile.reportRecords.at(-1)?.id === record.id) profile.reportRecords = before;
+    return saved;
+  }, function () { return locale.language; });
   function isEmptyAct(st) { return !st.items.length && !(st.meta.client || st.meta.address || st.meta.title); }
   function upsertHistory() {
     if (state.sample || (!state.saved && isEmptyAct(state))) return;
@@ -1455,8 +1508,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   function save() { clearTimeout(saveTimer); saveTimer = setTimeout(persist, 250); }
   function flush() { clearTimeout(saveTimer); return persist(); }
   function updateHistBtn() {
-    var n = loadHist().filter(function (act) { return actIsConfirmed(act.meta); }).length;
-    $('btnHistory').textContent = document.body.dataset.view === 'history' ? t('Главная') : (n ? t('Архив') + ' (' + n + ')' : t('Архив'));
+    $('btnHistory').textContent = t('Акты');
   }
 
   /* Форма */
@@ -1466,12 +1518,22 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       var ev = el.tagName === 'SELECT' ? 'change' : 'input';
       el.addEventListener(ev, function () {
         if (el.dataset.key === 'number') el.value = el.value.replace(/\D/g, '');
-        state.meta[el.dataset.key] = el.value; edit();
+        state.meta[el.dataset.key] = el.value;
+        if (el.dataset.key === 'country') {
+          state.meta.currency = el.value === 'TJ' ? 'tjs' : 'rub';
+          syncCities();
+        }
+        edit();
       });
     });
   }
   function syncMeta() {
     document.querySelectorAll('[data-key]').forEach(function (el) { el.value = state.meta[el.dataset.key] == null ? '' : state.meta[el.dataset.key]; });
+    syncCities();
+  }
+  function syncCities() {
+    var cities = state.meta.country === 'TJ' ? ['Душанбе','Хуҷанд','Бохтар','Кӯлоб'] : ['Ростов-на-Дону','Сочи','Краснодар','Москва','Санкт-Петербург'];
+    $('objectCities').replaceChildren(...cities.map(function (city) { var option = document.createElement('option'); option.value = city; return option; }));
   }
   function touch() { if (state.sample) { state.sample = false; $('banner').hidden = true; } }
   function edit() { touch(); refresh(); }
@@ -1643,6 +1705,11 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       '<div class="sign"><div class="role">' + t('Заказчик') + '</div><div class="line"></div><div class="cap">' + t('подпись') + '</div><div class="nm">' + esc(m.client) + '</div></div></div>';
   }
   function renderPaper() {
+    var language = state.meta.docLanguage || locale.language;
+    $('paper').lang = language;
+    return locale.withLanguage(language, renderPaperDocument);
+  }
+  function renderPaperDocument() {
     var m = state.meta, c = calc(), l = cur().label, rows = '';
     $('samplePreview').hidden = !state.sample;
     $('actCardNumber').textContent = '№ ' + (m.number || '—');
@@ -1688,7 +1755,8 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     setPdfStatus('');
   }
 
-  function actText() {
+  function actText() { return locale.withLanguage(state.meta.docLanguage || locale.language, actTextDocument); }
+  function actTextDocument() {
     var m = state.meta, c = calc(), l = cur().label, lines = [];
     lines.push(textOr(m.docTitle, t(DEF.title)).toUpperCase() + ' № ' + (m.number || '___') +
       (m.city ? ', ' + t('г.') + ' ' + m.city + ',' : '') + ' ' + t('от') + ' ' + (fmtDate(m.date) || '___'));
@@ -1814,7 +1882,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
 
   function restoreLocation() {
     var position = workspace.location;
-    if (position && position.act === state.id && ['form', 'preview', 'history', 'agents'].indexOf(position.view) !== -1) {
+    if (position && position.act === state.id && ['form', 'preview', 'history', 'report', 'agents'].indexOf(position.view) !== -1) {
       setView(position.view === 'form' && actIsConfirmed(state.meta) ? 'history' : position.view, position);
     } else {
       setView(actIsConfirmed(state.meta) ? 'history' : 'form');
@@ -1822,6 +1890,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   }
 
   function setView(v, position) {
+    if (document.body.dataset.view === 'history' && v !== 'history') workspace.ui.archiveY = window.scrollY;
     if (position) {
       paperExpanded = !!position.paperExpanded;
       archivePreview = !!position.archivePreview && actIsConfirmed(state.meta);
@@ -1830,15 +1899,19 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     syncActCard();
     document.body.dataset.view = v;
     $('btnAgents').setAttribute('aria-pressed', String(v === 'agents'));
-    var selected = archivePreview ? 'history' : v;
+    var selected = v === 'history' ? 'preview' : v;
+    $('showCurrentAct').setAttribute('aria-pressed', String(v !== 'history' && !archivePreview));
+    $('navArchive').setAttribute('aria-pressed', String(v === 'history' || archivePreview));
     $('bar').querySelectorAll('[data-nav]').forEach(function (button) {
       if (button.dataset.nav === selected) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     });
     if (v === 'history') renderHistory();
     if (v === 'preview') renderActList();
+    if (v === 'report') reportPage.render();
+    if (v === 'form') renderHomeWork();
     updateHistBtn();
-    window.scrollTo(0, position ? position.y : 0);
+    window.scrollTo(0, position ? position.y : v === 'history' ? workspace.ui.archiveY || 0 : 0);
     previewPane.scrollTop = position ? position.previewY : 0;
     navScrollY = window.scrollY;
     navDrift = 0;
@@ -1882,6 +1955,8 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     archivePreview = false;
     state.meta.number = String(n);
     state.meta.worker = prev.worker; state.meta.workerPhone = prev.workerPhone; state.meta.city = prev.city; state.meta.template = prev.template; state.meta.signMode = prev.signMode;
+    state.meta.country = prev.country || 'RU'; state.meta.docLanguage = prev.docLanguage || '';
+    state.meta.currency = cur(state.meta).code.toLowerCase();
     $('banner').hidden = true;
     syncMeta(); renderItems(); refresh();
     setView('form');
@@ -1906,13 +1981,27 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       var prev = state.meta, n = nextNumber();
       state = { id: uid(), sample: false, cats: state.cats, meta: blankMeta(), items: [] };
       state.meta.number = String(n); state.meta.worker = prev.worker; state.meta.workerPhone = prev.workerPhone; state.meta.city = prev.city; state.meta.template = prev.template; state.meta.signMode = prev.signMode;
+      state.meta.country = prev.country || 'RU'; state.meta.docLanguage = prev.docLanguage || '';
+      state.meta.currency = cur(state.meta).code.toLowerCase();
       syncMeta(); renderItems(); refresh();
     }
     updateHistBtn(); renderHistory();
   }
 
   function renderHistory() {
-    var list = loadHist().filter(function (act) { return actIsConfirmed(act.meta); });
+    var query = $('archiveQuery').value.trim().toLocaleLowerCase();
+    var from = $('archiveFrom').value, to = $('archiveTo').value, status = $('archiveStatus').value;
+    var report = reportData(), today = todayISO();
+    var balances = new Map(['RUB','TJS'].flatMap(function (currency) {
+      return window.actReport.calculate(report.records,report.objects,{from:today,to:today},{currency:currency}).accepted
+        .map(function (obj) { return [obj.id,obj.balance]; });
+    }));
+    var list = loadHist().filter(function (act) {
+      var m = act.meta;
+      var paid = (balances.get(act.id) ?? 1) <= 0;
+      return actIsConfirmed(m) && (!query || [m.number,m.client,m.title,m.address,m.city].join(' ').toLocaleLowerCase().includes(query))
+        && (!from || m.date >= from) && (!to || m.date <= to) && (!status || paid === (status === 'paid'));
+    });
     var box = $('histList');
     box.textContent = '';
     $('histCount').textContent = list.length ? t('Сохранено:') + ' ' + list.length : t('Пока пусто');
@@ -1931,7 +2020,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
         '<div class="h-info"><span>' + esc(sub) + '</span><strong>' + esc(a.meta.title || a.meta.docTitle || t(DEF.title)) + '</strong>' +
         (a.meta.client ? '<span>' + esc(a.meta.client) + '</span>' : '') + (where ? '<span>' + esc(where) + '</span>' : '') +
         '<span class="confirmed-badge">' + t('Подтверждён') + '</span></div>' +
-        '<div class="h-sum"><span>' + t('К оплате') + '</span><strong>' + money(c.pay) + ' ' + cur().label + '</strong></div></div>' +
+        '<div class="h-sum"><span>' + t('К оплате') + '</span><strong>' + money(Math.max(0, (balances.get(a.id) ?? c.pay*100)/100)) + ' ' + cur(a.meta).label + '</strong></div></div>' +
         '<div class="h-act"><button type="button" class="btn primary h-open">' + t('Открыть') + '</button><button type="button" class="btn h-dup">' + t('Сделать копию') + '</button><button type="button" class="btn h-del">' + t('Удалить') + '</button></div>';
       card.querySelector('.h-open').addEventListener('click', function () { loadAct(a, 'preview'); });
       card.querySelector('.h-dup').addEventListener('click', function () { dupAct(a); });
@@ -1996,6 +2085,8 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     if (state.sample || actIsConfirmed(state.meta)) return;
     var button = this, act = state, session = activeProfile;
     var previousHistory = workspace.history;
+    var previousLanguage = state.meta.docLanguage;
+    if (!state.meta.docLanguage) state.meta.docLanguage = locale.language;
     var previouslySaved = act.saved;
     button.disabled = true;
     act.saved = true;
@@ -2005,6 +2096,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     if (session !== activeProfile || act !== state) return;
     if (!saved) {
       workspace.history = previousHistory;
+      state.meta.docLanguage = previousLanguage;
       act.saved = previouslySaved;
       delete act.meta.confirmedAt;
       updateHistBtn();
@@ -2018,13 +2110,16 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   });
   $('btnCustom').addEventListener('click', function () { addItem({ name: '', unit: 'шт.', units: U_CUSTOM, hints: [] }, 'other'); });
   $('btnNew').addEventListener('click', newAct);
-  $('btnHistory').addEventListener('click', function () {
-    if (document.body.dataset.view === 'history') openForm();
-    else setView('history');
-  });
+  function openCurrentTab() { archivePreview = false; setView('preview'); }
+  $('btnHistory').addEventListener('click', openCurrentTab);
+  $('showCurrentAct').addEventListener('click', openCurrentTab);
+  $('btnDesktopHome').addEventListener('click', openForm);
+  ['navReport','btnDesktopReport'].forEach(function (id) { $(id).addEventListener('click', function () { setView('report'); }); });
   $('navArchive').addEventListener('click', function () { setView('history'); });
+  ['archiveQuery','archiveFrom','archiveTo','archiveStatus'].forEach(function (id) { $(id).addEventListener('input',renderHistory); });
   $('navHome').addEventListener('click', openForm);
   $('navAgents').addEventListener('click', function () { setView('agents'); });
+  $('homeWorkButton').addEventListener('click', function () { setView('agents'); });
   $('btnAgents').addEventListener('click', function () {
     if (document.body.dataset.view === 'agents') openForm();
     else setView('agents');
@@ -2326,7 +2421,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       navigator.clipboard.writeText(text).then(function () { $('copyFallback').hidden = true; toast('Текст акта скопирован'); }, fallback);
     } catch (e) { fallback(); }
   });
-  $('btnView').addEventListener('click', function () { archivePreview = false; setView('preview'); });
+  $('btnView').addEventListener('click', openCurrentTab);
   /* Скачать акт: PDF или картинка */
   var H2C = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
   var JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
@@ -2633,13 +2728,20 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     document.body.classList.remove('access-locked');
     $('actApp').hidden = false;
     $('bar').hidden = false;
-    restoreLocation();
+    if (/^#(?:archive|history)$/i.test(location.hash) || ['archive','history'].includes(new URLSearchParams(location.search).get('view'))) setView('history');
+    else restoreLocation();
     checkAgentWatch();
   }
+  window.addEventListener('hashchange', function () {
+    if (activeProfile && /^#(?:archive|history)$/i.test(location.hash)) setView('history');
+  });
   function enterProfile(session, data) {
     activeProfile = session;
     workspace = Object.assign(emptyProfile(), data);
     if (!Array.isArray(workspace.history)) workspace.history = [];
+    if (!Array.isArray(workspace.reportRecords)) workspace.reportRecords = [];
+    reportPage.reset();
+    ['archiveQuery','archiveFrom','archiveTo','archiveStatus'].forEach(function (id) { $(id).value = ''; });
     workspace.ui = workspace.ui || {};
     workspace.preferences = workspace.preferences || {};
     resetAgentSearch();
@@ -2883,7 +2985,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   function openLanguage(event) {
     var bounds = event.currentTarget.getBoundingClientRect();
     languagePanel.style.setProperty('--language-right', Math.max(12, document.documentElement.clientWidth - bounds.right + 8) + 'px');
-    languagePanel.style.setProperty('--language-top', Math.max(12, Math.min(bounds.bottom + 3, innerHeight - 110)) + 'px');
+    languagePanel.style.setProperty('--language-top', Math.max(12, Math.min(bounds.bottom + 3, innerHeight - 154)) + 'px');
     event.currentTarget.setAttribute('aria-expanded', 'true');
     languagePanel.showModal();
   }
@@ -2918,6 +3020,8 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       updateHistBtn();
       if (document.body.dataset.view === 'history') renderHistory();
       if (document.body.dataset.view === 'preview') renderActList();
+      if (document.body.dataset.view === 'report') reportPage.render();
+      if (document.body.dataset.view === 'form') renderHomeWork();
     });
   });
   function leaveProfile() {
@@ -2926,6 +3030,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     clearTimeout(scrollTimer);
     activeProfile = null;
     workspace = emptyProfile();
+    reportPage.reset();
     state = sample();
     window.actVault.forget();
     files = {};
