@@ -456,6 +456,7 @@ body:not([data-view="agents"]) .agents { display: none; }
 @media (max-width: 440px) { .agent-form { grid-template-columns: minmax(0, 1fr); } }
 .agent-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .agent-actions .btn, .agent-card .btn { min-height: 44px; }
+.agent-actions a.btn, .agent-card a.btn { color: var(--fg); }
 .agent-actions .btn { max-width: 100%; white-space: normal; text-align: center; }
 .agent-actions .primary { flex: 1 1 auto; }
 .agent-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; scroll-margin-top: 12px; }
@@ -2054,7 +2055,10 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
         : result.source ? 'В выбранном городе подходящих вакансий нет.'
           : 'Для этого города автоматическая загрузка вакансий недоступна.'));
     marketLinks.forEach(function (link) {
-      markets.append(agentLink(link.href, t('Искать на площадке') + ' ' + link.name + ' · ' + place, true));
+      var label = link.name + ' · ' + place;
+      var button = agentLink(link.href, label, true);
+      button.setAttribute('aria-label', t('Искать на площадке') + ' ' + label);
+      markets.append(button);
     });
     markets.hidden = !marketLinks.length;
     if (result.source) {
