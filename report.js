@@ -16,7 +16,9 @@
     settlement:['Доля зачтённых платежей в сумме принятых актов. Переплаты показаны отдельно.','Ҳиссаи пардохтҳо дар маблағи санадҳои қабулшуда. Пардохти барзиёд ҷудо нишон дода мешавад.','Qabul qilingan dalolatnomalardagi to‘lov ulushi. Ortiqcha to‘lov alohida ko‘rsatiladi.'],
     plan:['Фактическая сумма делится на план за выбранный период. Ниже записи, из которых сложился план.','Маблағи воқеӣ ба нақшаи давра тақсим мешавад. Дар поён сабтҳои нақша ҳастанд.','Haqiqiy summa davr rejasiga bo‘linadi. Quyida reja yozuvlari keltirilgan.'],
     flow:['Объекты, начавшие воронку в выбранном периоде и дошедшие до этого этапа. Процент рассчитывается от предыдущего этапа.','Иншооте, ки дар давра ба раванд даромада, ба ин марҳила расиданд. Фоиз нисбат ба марҳилаи пешина ҳисоб мешавад.','Davrda jarayonga kirib, shu bosqichga yetgan obyektlar. Foiz oldingi bosqichga nisbatan hisoblanadi.'],
-    day:['Платежи, возвраты и оплаченные расходы за этот день.','Пардохтҳо, баргардониҳо ва хароҷоти пардохтшудаи ин рӯз.','Shu kundagi to‘lovlar, qaytarishlar va to‘langan xarajatlar.']
+    day:['Платежи, возвраты и оплаченные расходы за этот день.','Пардохтҳо, баргардониҳо ва хароҷоти пардохтшудаи ин рӯз.','Shu kundagi to‘lovlar, qaytarishlar va to‘langan xarajatlar.'],
+    net:['Поступления за вычетом возвратов и оплаченных расходов. Результат отрицательный, если расходы превышают чистые поступления.','Воридот пас аз тарҳи маблағи баргардонда ва хароҷоти пардохтшуда. Натиҷа ҳангоми зиёд будани хароҷот манфӣ мешавад.','Tushumdan qaytim va to‘langan xarajatlar ayriladi. Xarajat sof tushumdan oshsa, natija manfiy bo‘ladi.'],
+    teamReport:['Здесь учитываются записанные часы, выполненные объёмы и этапы по объектам.','Дар ин ҷо соатҳо, ҳаҷми иҷро ва марҳилаҳои сабтшуда ҳисоб мешаванд.','Bu yerda yozilgan soatlar, bajarilgan hajm va ish bosqichlari hisoblanadi.']
   };
   const strings = {
     report: ['Отчёт', 'Ҳисобот', 'Hisobot'],
@@ -64,7 +66,13 @@
     acceptedAmount: ['По принятым актам', 'Аз рӯи санадҳои қабулшуда', 'Qabul qilingan dalolatnomalar bo‘yicha'],
     planIncome: ['План поступлений', 'Нақшаи воридот', 'Tushum rejasi'],
     planExpenses: ['План расходов', 'Нақшаи хароҷот', 'Xarajatlar rejasi'],
-    noBase: ['Нет базы', 'Асоси ҳисоб нест', 'Hisoblash uchun asos yo‘q'],
+    noPlan: ['План не задан', 'Нақша нест', 'Reja belgilanmagan'],
+    noActs: ['Нет принятых актов', 'Санади қабулшуда нест', 'Qabul qilingan dalolatnoma yo‘q'],
+    noStages: ['Нет переходов', 'Гузариш нест', 'O‘tishlar yo‘q'],
+    noOrders: ['Нет заказов', 'Фармоиш нест', 'Buyurtmalar yo‘q'],
+    noVolumes: ['Объёмы не записаны', 'Ҳаҷм сабт нашудааст', 'Hajm yozilmagan'],
+    noComparison: ['Сравнение появится с записями', 'Бо сабтҳо муқоиса дастрас мешавад', 'Yozuvlardan keyin taqqoslash ko‘rinadi'],
+    previousValue: ['Раньше', 'Пештар', 'Avval'],
     overBudget: ['Перерасход', 'Аз нақша зиёд', 'Rejadan ortiq'],
     leadFlow: ['От обращения до заказа', 'Аз муроҷиат то фармоиш', 'Murojaatdan buyurtmagacha'],
     workFlow: ['От работы до оплаты', 'Аз кор то пардохт', 'Ishdan to‘lovgacha'],
@@ -222,7 +230,10 @@
       }
       return [['',label('any')], ...[...new Set(rows.concat(objects).map(row => row[key]).filter(Boolean))].sort().map(value => [value,value])];
     };
-    const block = (title, content, extra = '') => '<section class="report-block ' + extra + '"><h3>' + label(title) + '</h3>' + content + '</section>';
+    const blockDetails = {trend:'allOperations',expenseMix:'expenses',settlement:'settlement',net:'net',teamReport:'teamReport'};
+    const block = (title, content, extra = '') => '<section class="report-block ' + extra + '"><h3>' +
+      (blockDetails[title] ? '<button class="report-block-heading" type="button" data-detail="' + blockDetails[title] + '">' + label(title) + '<span aria-hidden="true">›</span></button>' : label(title)) +
+      '</h3>' + content + '</section>';
     const action = (key, title, content) => '<button class="report-action" type="button" data-detail="' + key + '"><span>' + encode(title) + '</span><strong>' + content + '</strong></button>';
     const line = (title, value) => '<div class="report-line"><span>' + encode(title) + '</span><strong>' + encode(value) + '</strong></div>';
     const select = (key, options) => '<label>' + label(key) + '<select name="' + key + '">' + choices(options) + '</select></label>';
@@ -247,16 +258,16 @@
       const path = index => values.length === 1 ? 'M20 ' + y(values[0][1][index]) + 'H380' :
         values.map(([date,pair],i) => (i ? 'L' : 'M') + x(date).toFixed(2) + ' ' + y(pair[index]).toFixed(2)).join(' ');
       const targets = activeDays.map(date => '<g class="report-chart-day" data-day="' + encode(date) + '" tabindex="0" role="button" aria-label="' +
-        encode(dateText(date) + ' · ' + f(points.get(date)[0],currency) + ' · ' + f(points.get(date)[1],currency)) +
+        encode(dateText(date) + ' · ' + label('income') + ' ' + f(points.get(date)[0],currency) + ' · ' + label('expenses') + ' ' + f(points.get(date)[1],currency)) +
         '"><rect x="' + (x(date)-14) + '" y="0" width="28" height="135"/><circle cx="' + x(date) + '" cy="' + y(points.get(date)[0]) +
         '" r="4"/><circle class="report-cost-point" cx="' + x(date) + '" cy="' + y(points.get(date)[1]) + '" r="4"/></g>').join('');
       const shades = (index, id) => {
         const base = y(0), first = values.length === 1 ? 20 : x(values[0][0]), last = values.length === 1 ? 380 : x(values.at(-1)[0]);
         return '<path class="report-area" fill="url(#' + id + ')" d="' + path(index) + 'L' + last + ' ' + base + 'H' + first + 'Z"/>';
       };
-      return '<svg class="report-trend" viewBox="0 0 400 135" aria-label="' + label('trend') + '"><defs>' +
-        '<linearGradient id="reportTrendIncome" x2="0" y2="1"><stop stop-color="#ffc674" stop-opacity=".36"/><stop offset="1" stop-color="#ffc674" stop-opacity=".025"/></linearGradient>' +
-        '<linearGradient id="reportTrendCost" x2="0" y2="1"><stop stop-color="#f38a7e" stop-opacity=".34"/><stop offset="1" stop-color="#f38a7e" stop-opacity=".025"/></linearGradient></defs>' +
+      return '<p id="reportTrendPreview" class="report-trend-preview" hidden></p><svg class="report-trend" viewBox="0 0 400 135" aria-label="' + label('trend') + '"><defs>' +
+        '<linearGradient id="reportTrendIncome" x2="0" y2="1"><stop class="report-income-stop" stop-opacity=".38"/><stop class="report-income-stop" offset="1" stop-opacity=".025"/></linearGradient>' +
+        '<linearGradient id="reportTrendCost" x2="0" y2="1"><stop class="report-cost-stop" stop-opacity=".32"/><stop class="report-cost-stop" offset="1" stop-opacity=".025"/></linearGradient></defs>' +
         '<path class="report-gridline" d="M20 20H380M20 70H380M20 120H380"/>' + shades(0,'reportTrendIncome') + shades(1,'reportTrendCost') +
         '<path class="report-income" d="' + path(0) + '"/><path class="report-cost" d="' + path(1) + '"/>' + targets + '</svg>' +
         cls('div','report-axis', encode(dateText(range.from)) + ' · ' + currency + ' · ' + encode(dateText(range.to))) +
@@ -284,38 +295,41 @@
       const metricsKeys = ['income','expenses','debt','active'];
       const value = (metric,key) => key === 'active' ? metric.active.length : metric[key];
       const format = (amount,key,short) => key === 'active' ? n(amount) : f(amount,currency,short);
-      const scale = Math.max(1,...metrics.costs);
+      const showComparison = metrics.items.length || previous.items.length || metrics.debt || previous.debt;
       const keyMetrics = metricsKeys.map(key => {
-        const amount = value(metrics,key), delta = amount-value(previous,key);
+        const amount = value(metrics,key), before = value(previous,key), delta = amount-before;
         return '<button type="button" class="report-kpi" data-detail="' + key + '" aria-label="' + encode(label(key) + ' ' + format(amount,key,false)) + '"><span>' + label(key) +
-          '</span><strong data-metric="' + key + '" title="' + encode(format(amount,key,false)) + '">' + encode(format(amount,key,true)) + '</strong><small>' +
-          encode((delta > 0 ? '+' : '') + format(delta,key,true)) + '</small></button>';
+          '</span><strong data-metric="' + key + '" title="' + encode(format(amount,key,false)) + '">' + encode(format(amount,key,true)) + '</strong>' +
+          (showComparison ? '<small class="report-kpi-change">' + encode(label('previousValue') + ' ' + format(before,key,true)) +
+            (delta && (metrics.items.length || amount) ? '<b>' + encode((delta > 0 ? '+' : '') + format(delta,key,true)) + '</b>' : '') + '</small>' : '') + '</button>';
       }).join('');
-      const ring = (detail, caption, numerator, denominator, summary, modifier = '', flow = '') => {
+      const ring = (detail, caption, numerator, denominator, summary, unavailable, modifier = '', flow = '') => {
         const ratio = denominator > 0 ? Math.round(100 * numerator / denominator) : null;
-        const message = ratio === null ? label('noBase') : n(ratio) + '%';
+        const message = ratio === null ? label(unavailable) : n(ratio) + '%';
         return '<div class="report-ring-stat ' + modifier + '"><button type="button" data-detail="' + detail + '"' + flow +
           ' class="report-ring" aria-label="' + encode(caption + ' · ' + message) + '" style="--ring-fill:' +
-          Math.max(0,Math.min(100,ratio || 0)) + '%">' + encode(message) + '</button><strong>' + encode(caption) + '</strong>' +
-          cls('small','report-muted',encode(summary)) + '</div>';
+          Math.max(0,Math.min(100,ratio || 0)) + '%">' + (ratio === null ? '<span class="report-ring-empty" aria-hidden="true"></span>' : encode(message)) +
+          '</button><strong>' + encode(caption) + '</strong>' + cls('small','report-muted',encode(ratio === null ? message : summary)) + '</div>';
       };
-      const planRings = ring('planIncome',label('income'),metrics.income,metrics.planIncome,f(metrics.income,currency,true) + ' / ' + f(metrics.planIncome,currency,true),'report-ring-gold') +
-        ring('planExpenses',label('expenses'),metrics.expenses,metrics.planExpenses,f(metrics.expenses,currency,true) + ' / ' + f(metrics.planExpenses,currency,true),
-          metrics.planExpenses && metrics.expenses > metrics.planExpenses ? 'report-ring-coral report-over' : 'report-ring-coral');
+      const planRings = ring('planIncome',label('income'),metrics.income,metrics.planIncome,metrics.planIncome ? f(metrics.income,currency,true) + ' / ' + f(metrics.planIncome,currency,true) : f(metrics.income,currency,true),'noPlan') +
+        ring('planExpenses',label('expenses'),metrics.expenses,metrics.planExpenses,metrics.planExpenses ? f(metrics.expenses,currency,true) + ' / ' + f(metrics.planExpenses,currency,true) : f(metrics.expenses,currency,true),'noPlan',
+          metrics.planExpenses && metrics.expenses > metrics.planExpenses ? 'report-over' : '');
       const acceptedAmount = sum(metrics.accepted,obj => obj.cents);
       const paidAmount = sum(metrics.accepted,obj => Math.min(obj.cents,Math.max(0,obj.paid)));
-      const settlement = ring('settlement',label('paidAmount'),paidAmount,acceptedAmount,f(paidAmount,currency,true),'report-ring-green');
+      const settlement = ring('settlement',label('paidAmount'),paidAmount,acceptedAmount,f(paidAmount,currency,true),'noActs');
       const periodRings = planRings + settlement + [['measure',0,1],['order',0,3],['accepted',1,2]].map(([key,flow,stage]) => {
         const list = metrics.flows[flow];
-        return ring(key,label(key),list[stage],list[stage-1],n(list[stage]) + ' / ' + n(list[stage-1]),'report-ring-coral',' data-flow="' + flow + '"');
+        return ring(key,label(key),list[stage],list[stage-1],list[stage-1] ? n(list[stage]) + ' / ' + n(list[stage-1]) : '', 'noStages','',' data-flow="' + flow + '"');
       }).join('');
       const funnels = metrics.flows.map((result,j) => block(j ? 'workFlow' : 'leadFlow',
-        result.map((count,i) => '<button type="button" class="report-funnel" data-detail="' + stages[j][i] + '" data-flow="' + j + '" style="--bar-fill:' +
-          (result[0] ? Math.min(100,100*count/result[0]) : 0) + '%"><span>' + label(stages[j][i]) +
-          '</span><strong>' + n(count) + ' · ' + (i && result[i-1] ? n(100*count/result[i-1]) + '%' : label('noBase')) + '</strong></button>').join(''))).join('');
-      const groups = (key, fallback, draw) => {
+        result.map((count,i) => '<button type="button" class="report-funnel" data-detail="' + stages[j][i] + '" data-flow="' + j + '" style="--step:' + i +
+          ';--completion:' + (result[0] ? 100*count/result[0] : 0) + '%"' +
+          (count ? ' data-filled' : '') + '><span>' + label(stages[j][i]) + '</span><strong>' + n(count) +
+          (i && result[i-1] ? ' · ' + n(100*count/result[i-1]) + '%' : '') + '</strong></button>').join(''))).join('');
+      const teamKinds = ['hours','quantity','active','done'];
+      const groups = (key, fallback, draw, include = () => true) => {
         const buckets = new Map();
-        metrics.items.forEach(row => {
+        metrics.items.filter(include).forEach(row => {
           const name = row[key] || label(fallback);
           if (!buckets.has(name)) buckets.set(name,[]);
           buckets.get(name).push(row);
@@ -326,25 +340,26 @@
         const volumes = new Map();
         rows.filter(row => row.kind === 'quantity').forEach(row => volumes.set(row.unit,(volumes.get(row.unit)||0)+row.value));
         return line(label('hours'),n(sum(rows.filter(row => row.kind === 'hours'),row => row.value))) +
-          line(label('quantity'),[...volumes].map(([unit,amount]) => n(amount)+' '+unit).join(' · ') || '—') +
+          line(label('quantity'),[...volumes].map(([unit,amount]) => n(amount)+' '+unit).join(' · ') || label('noVolumes')) +
           line(label('active'),n(new Set(rows.filter(row => row.kind === 'active').map(row => row.object)).size));
-      });
+      }, row => teamKinds.includes(row.kind));
       const channels = groups('channel','noChannel', rows => {
         const count = kind => new Set(rows.filter(row => row.kind === kind && row.object).map(row => row.object)).size;
         const spend = sum(rows.filter(row => row.kind === 'expense' && ['advertising','responses'].includes(row.category)), row => row.cents);
         return line(label('lead'),n(count('lead'))) + line(label('order'),n(count('order'))) + line(label('expenses'),f(spend,currency)) +
-          line(label('acquisition'),count('order') ? f(spend/count('order'),currency) : label('noBase'));
+          line(label('acquisition'),count('order') ? f(spend/count('order'),currency) : label('noOrders'));
       });
       const watch = data.watch;
       root.querySelector('#reportData').innerHTML = '<div class="report-kpis">' + keyMetrics + '</div>' +
-        cls('p','report-muted',label('previous') + ' · ' + encode(dateText(previousRange.from) + ' — ' + dateText(previousRange.to))) +
+        cls('p','report-muted',showComparison ? label('previous') + ' · ' + encode(dateText(previousRange.from) + ' — ' + dateText(previousRange.to)) : label('noComparison')) +
         '<div class="report-overview">' + block('trend',trend(metrics,range,currency),'report-chart-card') +
         block('expenseMix','<div class="report-bars">' + metrics.costs.map((amount,i) => '<button type="button" data-detail="' + categories[i] +
-          '" aria-label="' + encode(label(categories[i]) + ' · ' + f(amount,currency)) + '"><span class="report-bar-track"><i style="--bar-fill:' + (100*amount/scale) + '%"></i></span><span>' + label(categories[i]) + '</span><strong>' + encode(f(amount,currency,true)) + '</strong></button>').join('') + '</div>') +
+          '" aria-label="' + encode(label(categories[i]) + ' · ' + f(amount,currency)) + '"><span>' + label(categories[i]) + '</span><strong>' + encode(f(amount,currency,true)) +
+          '</strong><span class="report-bar-track"><i style="--bar-fill:' + (metrics.expenses ? 100*amount/metrics.expenses : 0) + '%"></i></span></button>').join('') + '</div>') +
         block('settlement','<div class="report-settlement">' + settlement + '<div>' + line(label('acceptedAmount'),f(acceptedAmount,currency)) + line(label('debt'),f(metrics.debt,currency)) + '</div></div>') + '</div>' +
         block('periodRings','<div class="report-rings">' + periodRings + '</div>' + (metrics.planExpenses && metrics.expenses > metrics.planExpenses ? cls('p','report-warn',label('overBudget')) : ''),'report-period-rings') +
         '<div class="report-columns">' + funnels +
-        block('net',line(label('net'),f(metrics.net,currency)) + line(label('excess'),f(metrics.excess,currency)) +
+        block('net',cls('strong','report-net' + (metrics.net < 0 ? ' report-warn' : ''),encode(f(metrics.net,currency))) + line(label('excess'),f(metrics.excess,currency)) +
           '<div class="report-actions">' + ['partial','overdue','cancelled'].map(key => action(key,label(key),n(metrics[key].length))).join('') + '</div>') +
         block('teamReport',team) + block('channels',channels) + block('ai',line(label('checks'),watch?.checkedAt ?
           new Intl.DateTimeFormat(formatLang(), {timeZone:timeZone(),dateStyle:'short',timeStyle:'short'}).format(watch.checkedAt) : label('noDate')) +
@@ -408,7 +423,7 @@
     function details(key, date, flow) {
       if (!current) return;
       const {metrics,currency} = current;
-      const itemKinds = {income:['payment','refund'],expenses:['expense']};
+      const itemKinds = {income:['payment','refund'],expenses:['expense'],net:['payment','refund','expense'],teamReport:['hours','quantity','active','done']};
       const objectKey = ['debt','partial','overdue','active','cancelled','settlement'].includes(key);
       let entries = flow != null ? metrics.flowDetails[flow][stages[flow].indexOf(key)]
         : objectKey ? (key === 'settlement' ? metrics.accepted : key === 'debt' ? metrics.accepted.filter(row => row.balance > 0) : metrics[key])
@@ -517,6 +532,17 @@
         details('allOperations',point.dataset.day);
       }
     });
+    function previewPoint(event, visible) {
+      const point = event.target.closest('[data-day]');
+      if (!point || point.contains(event.relatedTarget)) return;
+      const hint = root.querySelector('#reportTrendPreview');
+      hint.hidden = !visible;
+      if (visible) hint.textContent = point.getAttribute('aria-label');
+    }
+    root.addEventListener('pointerover', event => previewPoint(event,true));
+    root.addEventListener('pointerout', event => previewPoint(event,false));
+    root.addEventListener('focusin', event => previewPoint(event,true));
+    root.addEventListener('focusout', event => previewPoint(event,false));
     root.addEventListener('change', event => {
       const {name,value} = event.target;
       const expanded = root.querySelector('.report-filters').open;

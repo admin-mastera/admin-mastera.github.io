@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="report.css?v=26">
+<link rel="stylesheet" href="report.css?v=27">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Act Master</title>
@@ -565,6 +565,8 @@ body[data-background="blue"] { --bg: #E1ECF8; }
 body[data-background="white"] { --bg: #FFFFFF; }
 body[data-accent="blue"] { --accent: #98BFFF; --accent-ink: #174B9B; --ring: #396DBE; }
 body[data-accent="green"] { --accent: #8DD8B4; --accent-ink: #176345; --ring: #267755; }
+body[data-accent="coral"] { --accent: #FFA38D; --accent-ink: #913B2D; --ring: #BD5542; }
+:root[data-theme="dark"] body[data-accent="coral"] { --accent-ink: #FFB39E; --ring: #FFB39E; }
 body[data-font="inter"] { --body: 'Inter', system-ui, sans-serif; --display: var(--body); }
 body[data-font="serif"] { --body: Georgia, 'Times New Roman', serif; --display: var(--body); }
 @media (prefers-color-scheme: dark) {
@@ -572,6 +574,7 @@ body[data-font="serif"] { --body: Georgia, 'Times New Roman', serif; --display: 
   body[data-background="blue"] { --bg: #202D3B; }
   :root:not([data-theme="light"]) body[data-accent="blue"] { --accent-ink: #A5C7FF; --ring: #A5C7FF; }
   :root:not([data-theme="light"]) body[data-accent="green"] { --accent-ink: #A7E3C5; --ring: #A7E3C5; }
+  :root:not([data-theme="light"]) body[data-accent="coral"] { --accent-ink: #FFB39E; --ring: #FFB39E; }
 }
 .access-locked {
   --welcome-gold: rgba(206, 135, 36, .40);
@@ -724,9 +727,9 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
 </style>
 <script src="welcome.js" defer></script>
 <script src="vault.js"></script>
-<script src="locale.js?v=26"></script>
+<script src="locale.js?v=27"></script>
 <script src="agents.js?v=24"></script>
-<script src="report.js?v=26"></script>
+<script src="report.js?v=27"></script>
 </head>
 <body class="access-locked">
 <canvas id="welcomeScene" class="welcome-scene" aria-hidden="true"></canvas>
@@ -741,8 +744,8 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   <symbol id="icon-archive" viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9m-9 4h4"/></symbol>
   <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M9 3h6l6 6v6l-6 6H9l-6-6V9zM12 8.5l3 1.75v3.5L12 15.5l-3-1.75v-3.5z"/></symbol>
   <symbol id="icon-document" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></symbol>
-  <symbol id="icon-agents" viewBox="0 0 24 24"><path d="M12 2.8 20 7.4v9.2L12 21.2l-8-4.6V7.4L12 2.8Z"/><path d="M12 8v2.2m4 4-2.2-1.1m-5.8 1.1 2.2-1.1"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="6.8" r="1"/><circle cx="17" cy="14.8" r="1"/><circle cx="7" cy="14.8" r="1"/></symbol>
-  <symbol id="icon-report" viewBox="0 0 24 24"><path d="M20.6 13.1a8.7 8.7 0 1 1-9.7-9.7v9.7h9.7Z"/><path d="M14.2 2.9v6.9h6.9a8.5 8.5 0 0 0-6.9-6.9Z"/><path d="m6.6 15 1.6-2 2.1 1.9 2.4-1.8"/></symbol>
+  <symbol id="icon-agents" viewBox="0 0 24 24"><rect x="8" y="8" width="8" height="8" rx="2.4"/><rect x="3" y="3" width="3.5" height="3.5" rx="1.15"/><rect x="17.5" y="3" width="3.5" height="3.5" rx="1.15"/><rect x="10.25" y="18.5" width="3.5" height="3" rx="1"/><path d="m6.2 6.2 2.5 2.5m9.1-2.5-2.5 2.5M12 16v2.5"/><circle cx="12" cy="12" r=".7"/></symbol>
+  <symbol id="icon-report" viewBox="0 0 24 24"><rect x="3.2" y="3.5" width="17.6" height="17" rx="4"/><path d="M7 16.6h10m-9-3.3 2.9-3 2.7 1.7L17 8.3m-2.8 0H17v2.8"/></symbol>
   <symbol id="icon-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
 </svg>
 
@@ -829,10 +832,11 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       <div><h2 id="agentsTitle">Агенты</h2><p class="hint">Работа на стройке в вашем городе</p></div>
     </div>
     <ol class="agent-flow" id="agentFlow" aria-label="Этапы поиска">
-      <li aria-current="step"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-document"/></svg>Запрос</li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.2 14.2 5 5"/></svg>Источники</li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h13M6 12h13M6 19h13M3 5h.1M3 12h.1M3 19h.1"/></svg>Подборка</li>
+      <li aria-current="step"><button type="button" aria-expanded="false" aria-controls="agentFlowInfo"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-document"/></svg><span>Запрос</span></button></li>
+      <li><button type="button" aria-expanded="false" aria-controls="agentFlowInfo"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-agents"/></svg><span>Источники</span></button></li>
+      <li><button type="button" aria-expanded="false" aria-controls="agentFlowInfo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h13M6 12h13M6 19h13M3 5h.1M3 12h.1M3 19h.1"/></svg><span>Подборка</span></button></li>
     </ol>
+    <p id="agentFlowInfo" hidden></p>
     <form class="agent-form" id="agentSearch">
       <div class="fld"><label for="agentRole">Кого ищем?</label>
         <select id="agentRole">
@@ -1046,7 +1050,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       </div>
     </fieldset>
     <label class="setting-row">Цвет кнопок
-      <select id="accentSetting"><option value="gold">Янтарный</option><option value="blue">Синий</option><option value="green">Зелёный</option></select>
+      <select id="accentSetting"><option value="gold">Янтарный</option><option value="blue">Синий</option><option value="green">Зелёный</option><option value="coral">Коралловый</option></select>
     </label>
     <label class="setting-row">Шрифт приложения
       <select id="fontSetting"><option value="system">Системный</option><option value="inter">Inter</option><option value="serif">С засечками</option></select>
@@ -2134,6 +2138,26 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   var agentRoles = {jobs: 'Работу в строительстве', workers: 'Работу для разнорабочих', projects: 'Работу на крупных объектах'};
   var agentWatchInterval = 15 * 60 * 1000;
   var agentFlow = Array.from($('agentFlow').children);
+  var agentFlowHelp = [
+    'Поиск начинается с города и выбранной специальности.',
+    'Агент сверяет открытые вакансии с городом. Для некоторых площадок доступны ссылки на поиск.',
+    'Подборка показывает найденные вакансии и ссылки на источники.'
+  ];
+  function closeAgentFlowInfo() {
+    $('agentFlowInfo').hidden = true;
+    agentFlow.forEach(function (step) { step.querySelector('button').setAttribute('aria-expanded', 'false'); });
+  }
+  agentFlow.forEach(function (step, index) {
+    var button = step.querySelector('button');
+    button.addEventListener('click', function () {
+      var wasOpen = button.getAttribute('aria-expanded') === 'true';
+      closeAgentFlowInfo();
+      if (wasOpen) return;
+      button.setAttribute('aria-expanded', 'true');
+      $('agentFlowInfo').textContent = t(agentFlowHelp[index]);
+      $('agentFlowInfo').hidden = false;
+    });
+  });
   function showAgentStep(index, found) {
     agentFlow.forEach(function (step, stepIndex) {
       if (stepIndex === index) step.setAttribute('aria-current', 'step');
@@ -2153,6 +2177,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     $('agentMarketLinks').replaceChildren();
     $('agentMarkets').hidden = true;
     $('agentAttribution').replaceChildren();
+    closeAgentFlowInfo();
     showAgentStep(0);
     if (workspace.agentWatch) {
       var query = workspace.agentWatch.query;
@@ -2276,6 +2301,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   }
   function renderAgentWatch() {
     var watch = workspace.agentWatch;
+    $('agentFlow').toggleAttribute('data-running', Boolean(agentRequest));
     $('toggleAgentWatch').textContent = t(watch ? 'Остановить автопоиск' : 'Включить автопоиск');
     $('agentWatch').hidden = !watch;
     $('showAgentWatchResults').hidden = !watch?.result?.items.length;
@@ -3011,6 +3037,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     button.addEventListener('click', function () {
       languagePanel.close();
       locale.set(button.dataset.language);
+      closeAgentFlowInfo();
       renderAgentResults();
       renderAgentWatch();
       try { localStorage.setItem(languageKey, locale.language); } catch (error) {}
