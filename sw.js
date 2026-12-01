@@ -1,7 +1,7 @@
 // Офлайн-режим для Act Master: страница, шрифты и библиотеки сохраняются в телефоне.
 var CACHE_PREFIX = 'akt-master:' + self.registration.scope;
-var CACHE = CACHE_PREFIX + ':v23';
-var CORE = ['./', './index.html', './welcome.js', './vault.js', './locale.js?v=22', './agents.js?v=22', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+var CACHE = CACHE_PREFIX + ':v24';
+var CORE = ['./', './index.html', './welcome.js', './vault.js', './locale.js?v=24', './agents.js?v=24', './guide-before-after.jpg', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 var PDF_PATH = new URL('./pdf-download/', self.registration.scope).pathname;
 var pendingPdfs = new Map();
 

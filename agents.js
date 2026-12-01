@@ -23,9 +23,16 @@
     ['иркутск', ['Иркутск', 'RU', '38', 'irkutsk']],
     ['тюмень', ['Тюмень', 'RU', '72', 'tyumen']],
     ['волгоград', ['Волгоград', 'RU', '34', 'volgograd']],
-    ['душанбе', ['Душанбе', 'TJ', '', 'dushanbe']]
+    ['душанбе', ['Душанбе', 'TJ', '', 'dushanbe']],
+    ['худжанд', ['Худжанд', 'TJ', '', 'hudzhand']],
+    ['бохтар', ['Бохтар', 'TJ', '', 'kurgan_tyube']],
+    ['истаравшан', ['Истаравшан', 'TJ', '', 'istaravshan']]
   ]);
-  const aliases = new Map([['moscow', 'москва'], ['спб', 'санкт-петербург'], ['saint petersburg', 'санкт-петербург'], ['dushanbe', 'душанбе']]);
+  const aliases = new Map([
+    ['moscow', 'москва'], ['спб', 'санкт-петербург'], ['saint petersburg', 'санкт-петербург'],
+    ['dushanbe', 'душанбе'], ['хуҷанд', 'худжанд'], ['khujand', 'худжанд'],
+    ['курган-тюбе', 'бохтар'], ['bokhtar', 'бохтар']
+  ]);
   const tradeTerms = new Map([
     ['сохтмон', 'строительство'], ['таъмир', 'ремонт'], ['кошинкорӣ', 'плиточник'],
     ['насби кошин', 'плиточник'], ['сантехникӣ', 'сантехник'], ['барқчӣ', 'электрик'],
@@ -84,9 +91,12 @@
     url.searchParams.set('layer', 'city');
     const data = await fetchJson(url, signal);
     const requested = cityName(city.split(',')[0]);
-    const match = (data.features || []).map(entry => entry.properties).find(place =>
-      place && /^[A-Z]{2}$/u.test(place.countrycode) && cityName(place.name) === requested
-    );
+    const canonical = aliases.get(requested) || requested;
+    const match = (data.features || []).map(entry => entry.properties).find(place => {
+      if (!place || !/^[A-Z]{2}$/u.test(place.countrycode)) return false;
+      const name = cityName(place.name);
+      return (aliases.get(name) || name) === canonical;
+    });
     if (!match) return null;
     const knownMatch = knownCity(requested);
     const location = knownMatch?.code === match.countrycode ? knownMatch
@@ -104,6 +114,14 @@
       const category = role === 'workers' ? 'разнорабочий' : role === 'projects' ? 'строительная бригада' : '';
       url.searchParams.set('q', [category, work && normal(work) !== category ? work : ''].filter(Boolean).join(' ') || 'строительство');
       const links = [{name: 'Авито', href: url.href}];
+      const area = location.slug === 'moskva' ? '1' : location.slug === 'sankt-peterburg' ? '2' : '';
+      if (area) {
+        links.push({name: 'Юла', href: 'https://youla.ru/' + location.slug + '/rabota'});
+        const hh = new URL('https://hh.ru/search/vacancy');
+        hh.searchParams.set('area', area);
+        hh.searchParams.set('text', url.searchParams.get('q'));
+        links.push({name: 'HeadHunter', href: hh.href});
+      }
       if (role === 'workers') {
         const services = new URL('https://www.avito.ru/' + location.slug + '/predlozheniya_uslug');
         services.searchParams.set('q', 'разнорабочие');
@@ -119,7 +137,9 @@
     if (location.code === 'TJ') {
       const prefix = language === 'tg' ? '/tg' : '';
       const category = role === 'workers' ? 'rabochi-personal-raznorabochii' : 'stroitelstvo';
-      return [{name: 'Somon.tj', href: 'https://somon.tj' + prefix + '/vakansii/' + category + '/' + location.slug + '/'}];
+      const links = [{name: 'Somon.tj', href: 'https://somon.tj' + prefix + '/vakansii/' + category + '/' + location.slug + '/'}];
+      if (location.slug === 'dushanbe') links.push({name: 'OLA.TJ', href: 'https://www.ola.tj/dusanbe/category/vakansii'});
+      return links;
     }
     return [];
   }

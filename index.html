@@ -166,6 +166,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .numbox { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); transition: border-color .15s, box-shadow .15s; }
 .numbox span { padding-left: 14px; font: 800 18px/1 var(--display); color: var(--muted); }
 .numbox input[type="text"] { border: 0; background: transparent; box-shadow: none; font: 700 18px/1 var(--display); letter-spacing: .02em; }
+.numbox input[type="text"]:focus { outline: none; box-shadow: none; background: transparent; }
 .numbox:focus-within { border-color: var(--accent-ink); background: var(--surface); box-shadow: 0 0 0 3px rgba(244, 180, 0, .38); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 38%, transparent); }
 input[type="text"], input[type="date"], select, textarea {
   width: 100%; min-height: 46px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 10px;
@@ -461,6 +462,7 @@ body:not([data-view="agents"]) .agents { display: none; }
 .agent-actions .primary { flex: 1 1 auto; }
 .agent-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; scroll-margin-top: 12px; }
 .agent-results h3, .agent-card h4 { margin: 0; overflow-wrap: anywhere; }
+#agentMarketsTitle { margin: 0 0 6px; font-size: 14px; }
 .agent-results p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .agent-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; }
 .agent-card { display: grid; align-content: start; justify-items: start; gap: 8px; min-width: 0; border: 1px solid var(--line); border-radius: 18px; padding: 14px; background: var(--surface); box-shadow: var(--shadow); }
@@ -478,14 +480,35 @@ body:not([data-view="agents"]) .agents { display: none; }
 .agent-watch .btn { justify-self: start; }
 .agent-card .agent-new { margin-inline-start: 7px; color: var(--accent-ink); }
 #agentKnowledge { resize: vertical; }
-.knowledge-guide { display: grid; gap: 6px; }
-#knowledgeTitle { scroll-margin-top: 12px; }
-.knowledge-guide details { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.knowledge-guide summary { padding: 11px 12px; cursor: pointer; font-weight: 650; }
-.knowledge-guide details p { padding: 0 12px 12px; margin: 0; font-size: 14px; }
-.knowledge-notes { display: grid; gap: 9px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.knowledge-entry { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 10px; text-align: start; }
+.knowledge-entry small { display: block; margin-top: 2px; color: var(--muted); font-weight: 400; line-height: 1.3; }
+.knowledge-entry > svg { width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.8; }
+.knowledge-panel { width: min(calc(100% - 28px), 520px); }
+.knowledge-panel[open] { animation: knowledge-open .24s cubic-bezier(.2,.85,.3,1.14) both; }
+.knowledge-panel .settings-head {
+  position: sticky; top: 0; z-index: 2; padding-block: 4px; background: var(--surface);
+}
+.knowledge-guide { display: grid; gap: 8px; }
+.knowledge-guide details { border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+.knowledge-guide summary { padding: 12px; cursor: pointer; font-weight: 650; }
+.knowledge-guide details[open] > summary { color: var(--accent-ink); }
+.knowledge-guide details[open] > :not(summary) { animation: knowledge-section-in .19s ease-out both; }
+.knowledge-guide details > p, .knowledge-guide details > ol { padding: 0 12px 12px; margin: 0; font-size: 14px; }
+.knowledge-guide details > ol { padding-inline-start: 31px; }
+.knowledge-guide li + li { margin-top: 5px; }
+.knowledge-photo { margin: 0 12px 12px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.knowledge-photo img { display: block; width: 100%; height: auto; }
+.knowledge-photo figcaption { display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-size: 13px; font-weight: 650; }
+.knowledge-photo figcaption span { padding: 6px; }
+.knowledge-notes { display: grid; gap: 9px; margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
 .knowledge-notes h4, .knowledge-notes p { margin: 0; }
 .knowledge-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+@keyframes knowledge-open { from { opacity: 0; transform: translateY(9px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes knowledge-section-in { from { opacity: .65; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+body[data-motion="off"] :is(.knowledge-panel[open], .knowledge-guide details[open] > :not(summary)) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .knowledge-panel[open], .knowledge-guide details[open] > :not(summary) { animation: none; }
+}
 @media (max-width: 480px) {
   .card > summary { padding: 14px 16px; }
   .card-body { padding: 0 16px 16px; }
@@ -705,8 +728,8 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
 </style>
 <script src="welcome.js" defer></script>
 <script src="vault.js"></script>
-<script src="locale.js?v=22"></script>
-<script src="agents.js?v=22"></script>
+<script src="locale.js?v=24"></script>
+<script src="agents.js?v=24"></script>
 </head>
 <body class="access-locked">
 <canvas id="welcomeScene" class="welcome-scene" aria-hidden="true"></canvas>
@@ -808,7 +831,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       <div class="agent-actions">
         <button type="submit" class="btn primary" id="startAgentSearch">Начать поиск</button>
         <button type="button" class="btn" id="toggleAgentWatch">Включить автопоиск</button>
-        <button type="button" class="btn" id="openKnowledge" aria-haspopup="dialog">База знаний</button>
+        <button type="button" class="btn" id="openKnowledge" aria-haspopup="dialog" aria-controls="knowledgePanel">База знаний</button>
       </div>
     </form>
     <section class="agent-watch" id="agentWatch" aria-labelledby="agentWatchTitle" hidden>
@@ -821,7 +844,10 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     <section class="agent-results" id="agentResults" aria-labelledby="agentResultsTitle" hidden>
       <h3 id="agentResultsTitle" tabindex="-1">Подборка вакансий</h3>
       <p id="agentStatus" role="status"></p>
-      <div class="agent-actions" id="agentMarketLinks" hidden></div>
+      <section id="agentMarkets" aria-labelledby="agentMarketsTitle" hidden>
+        <h4 id="agentMarketsTitle">Другие площадки по городу</h4>
+        <div class="agent-actions" id="agentMarketLinks"></div>
+      </section>
       <div class="agent-list" id="agentList"></div>
       <p class="agent-attribution" id="agentAttribution" hidden></p>
     </section>
@@ -1009,8 +1035,22 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       <select id="templateSetting"><option value="business">Деловой</option><option value="compact">Компактный</option></select>
     </label>
   </section>
-  <section class="settings-group" id="knowledgeGroup" aria-labelledby="knowledgeTitle">
-    <h3 class="setting-heading" id="knowledgeTitle" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-agents"/></svg>База знаний</h3>
+  <button type="button" class="btn knowledge-entry" id="openKnowledgeFromSettings" aria-haspopup="dialog" aria-controls="knowledgePanel">
+    <span class="section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-agents"/></svg></span>
+    <span><strong>База знаний</strong><small>Акты, фотографии и поиск работы</small></span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+  <div class="settings-actions">
+    <button type="button" class="btn" id="btnUpdate">Обновить сайт</button>
+    <div class="settings-status" id="updateStatus" role="status"></div>
+  </div>
+</dialog>
+<dialog id="knowledgePanel" class="settings-panel knowledge-panel" aria-labelledby="knowledgeTitle">
+  <div class="settings-head">
+    <span class="section-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-agents"/></svg></span>
+    <h2 id="knowledgeTitle" tabindex="-1">База знаний</h2>
+    <form method="dialog"><button type="submit" class="btn icon-close" aria-label="Закрыть базу знаний">×</button></form>
+  </div>
     <div class="knowledge-guide">
       <details name="knowledge-guide" open>
         <summary>Как устроен Act Master</summary>
@@ -1030,11 +1070,25 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       </details>
       <details name="knowledge-guide">
         <summary>Как работать с фотографиями</summary>
-        <p>На вкладке акта нажмите «Скачать картинку», чтобы сохранить весь акт как изображение PNG. Фотографии объекта до и после работ отправляйте отдельными вложениями вместе с PDF. В форме акта пока нет загрузки фотографий и распознавания данных по снимкам.</p>
+        <figure class="knowledge-photo">
+          <img src="guide-before-after.jpg" width="960" height="480" loading="lazy" alt="Учебный пример одной стены до и после облицовки">
+          <figcaption><span>До работ</span><span>После работ</span></figcaption>
+        </figure>
+        <ol>
+          <li>До начала снимите общий план и важные детали.</li>
+          <li>После работ повторите снимок с того же места.</li>
+          <li>Скачайте PDF и приложите оба фото в переписке с заказчиком.</li>
+        </ol>
+        <p>Чтобы сохранить сам акт как изображение PNG, откройте акт и нажмите «Скачать картинку».</p>
       </details>
       <details name="knowledge-guide">
         <summary>Как агенты находят результаты</summary>
-        <p>Выберите город и тип работы. Для городов России приложение загружает вакансии с портала «Работа России» и проверяет адрес. Выше показываются совпадения по специальности, свежие объявления и вакансии с указанной оплатой. Авито и Somon.tj открываются отдельными ссылками на выбранный город. Автопоиск проверяет подключённый источник каждые 15 минут, пока приложение активно, и поднимает новые вакансии в начало списка.</p>
+        <ol>
+          <li>Введите город и выберите тип работы. Для поиска по профессии добавьте, например, «плиточник».</li>
+          <li>Для городов России Act Master получает вакансии из «Работы России», сверяет адрес и выделяет свежие объявления и совпадения по профессии.</li>
+          <li>Автопоиск проверяет этот источник каждые 15 минут, пока приложение активно. Новые вакансии поднимаются вверх списка.</li>
+          <li>В разделе «Другие площадки по городу» можно открыть городские страницы Юлы, Авито, HeadHunter, Somon.tj или OLA.TJ, если они доступны для выбранного города.</li>
+        </ol>
       </details>
     </div>
     <section class="knowledge-notes" aria-labelledby="knowledgeAiTitle">
@@ -1050,11 +1104,6 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       </div>
       <div class="settings-status" id="knowledgeStatus" role="status"></div>
     </section>
-  </section>
-  <div class="settings-actions">
-    <button type="button" class="btn" id="btnUpdate">Обновить сайт</button>
-    <div class="settings-status" id="updateStatus" role="status"></div>
-  </div>
 </dialog>
 <dialog id="downloadPanel" class="settings-panel download-panel" aria-labelledby="downloadTitle">
   <div class="settings-head">
@@ -2001,7 +2050,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     $('agentResults').hidden = true;
     $('agentList').replaceChildren();
     $('agentMarketLinks').replaceChildren();
-    $('agentMarketLinks').hidden = true;
+    $('agentMarkets').hidden = true;
     $('agentAttribution').replaceChildren();
     showAgentStep(0);
     if (workspace.agentWatch) {
@@ -2039,7 +2088,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     attribution.replaceChildren();
     markets.replaceChildren();
     attribution.hidden = true;
-    markets.hidden = true;
+    $('agentMarkets').hidden = true;
     $('agentResults').hidden = false;
     if (result.message) {
       status.textContent = t(result.message);
@@ -2060,7 +2109,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       button.setAttribute('aria-label', t('Искать на площадке') + ' ' + label);
       markets.append(button);
     });
-    markets.hidden = !marketLinks.length;
+    $('agentMarkets').hidden = !marketLinks.length;
     if (result.source) {
       attribution.hidden = false;
       attribution.append(t('Данные') + ' ', agentLink('https://trudvsem.ru/opendata/api', source), ' · ', agentLink('https://photon.komoot.io/', 'Photon'));
@@ -2545,10 +2594,12 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   var accessError = $('accessError');
   var accessMode = $('accessMode');
   var settings = $('settingsPanel');
+  var knowledgePanel = $('knowledgePanel');
   var createProfile = false;
   var profileChannel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('act-master-profiles') : null;
 
   function showAccess(focus, create) {
+    if (knowledgePanel.open) knowledgePanel.close();
     if (settings.open) settings.close();
     if (downloadPanel.open) downloadPanel.close();
     $('actApp').hidden = true;
@@ -2750,10 +2801,20 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   }
   $('btnSettings').addEventListener('click', openSettings);
   $('navSettings').addEventListener('click', openSettings);
-  $('openKnowledge').addEventListener('click', function () {
-    openSettings();
-    $('knowledgeTitle').scrollIntoView({block: 'start'});
+  function openKnowledge() {
+    if (!activeProfile || knowledgePanel.open) return;
+    knowledgePanel.showModal();
+    knowledgePanel.scrollTop = 0;
     $('knowledgeTitle').focus({preventScroll: true});
+  }
+  $('openKnowledge').addEventListener('click', openKnowledge);
+  $('openKnowledgeFromSettings').addEventListener('click', openKnowledge);
+  knowledgePanel.addEventListener('click', function (event) {
+    if (event.target !== knowledgePanel) return;
+    var bounds = knowledgePanel.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
+      knowledgePanel.close();
+    }
   });
   $('copyKnowledge').addEventListener('click', async function () {
     var note = $('agentKnowledge'), text = note.value.trim(), session = activeProfile;
@@ -2767,7 +2828,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       await navigator.clipboard.writeText(text);
       if (session === activeProfile) $('knowledgeStatus').textContent = t('Записи скопированы.');
     } catch (error) {
-      if (session !== activeProfile || !settings.open) return;
+      if (session !== activeProfile || !knowledgePanel.open) return;
       note.focus();
       note.select();
       $('knowledgeStatus').textContent = t('Записи выделены. Скопируйте их вручную.');
