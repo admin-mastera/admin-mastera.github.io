@@ -7,6 +7,17 @@
     ['active', 'done', 'accepted', 'paid']
   ];
   const categories = ['materials', 'labor', 'transport', 'advertising', 'responses', 'other'];
+  const objectTypes = ['apartment','house','office','shop','room'];
+  const explanations = {
+    income:['Платежи заказчиков за выбранный период за вычетом возвратов.','Пардохтҳои фармоишгарон дар давра бо тарҳи маблағи баргардонда.','Davrdagi mijoz to‘lovlari, qaytarilgan summalar chegirilgan.'],
+    expenses:['Оплаченные расходы по дате операции.','Хароҷоти пардохтшуда аз рӯи санаи амалиёт.','Operatsiya sanasi bo‘yicha to‘langan xarajatlar.'],
+    debt:['Сумма принятых актов после скидки за вычетом зачтённых платежей.','Маблағи санадҳои қабулшуда пас аз тахфиф ва тарҳи пардохтҳо.','Chegirmadan keyingi qabul qilingan dalolatnomalar summasi, to‘lovlar chegirilgan.'],
+    active:['Объекты, которые на конец выбранного периода оставались в работе.','Иншооте, ки дар охири давра дар кор буданд.','Davr oxirida faol qolgan obyektlar.'],
+    settlement:['Доля зачтённых платежей в сумме принятых актов. Переплаты показаны отдельно.','Ҳиссаи пардохтҳо дар маблағи санадҳои қабулшуда. Пардохти барзиёд ҷудо нишон дода мешавад.','Qabul qilingan dalolatnomalardagi to‘lov ulushi. Ortiqcha to‘lov alohida ko‘rsatiladi.'],
+    plan:['Фактическая сумма делится на план за выбранный период. Ниже записи, из которых сложился план.','Маблағи воқеӣ ба нақшаи давра тақсим мешавад. Дар поён сабтҳои нақша ҳастанд.','Haqiqiy summa davr rejasiga bo‘linadi. Quyida reja yozuvlari keltirilgan.'],
+    flow:['Объекты, начавшие воронку в выбранном периоде и дошедшие до этого этапа. Процент рассчитывается от предыдущего этапа.','Иншооте, ки дар давра ба раванд даромада, ба ин марҳила расиданд. Фоиз нисбат ба марҳилаи пешина ҳисоб мешавад.','Davrda jarayonga kirib, shu bosqichga yetgan obyektlar. Foiz oldingi bosqichga nisbatan hisoblanadi.'],
+    day:['Платежи, возвраты и оплаченные расходы за этот день.','Пардохтҳо, баргардониҳо ва хароҷоти пардохтшудаи ин рӯз.','Shu kundagi to‘lovlar, qaytarishlar va to‘langan xarajatlar.']
+  };
   const strings = {
     report: ['Отчёт', 'Ҳисобот', 'Hisobot'],
     today: ['Сегодня', 'Имрӯз', 'Bugun'],
@@ -18,6 +29,19 @@
     country: ['Страна', 'Кишвар', 'Mamlakat'],
     city: ['Город', 'Шаҳр', 'Shahar'],
     object: ['Объект', 'Иншоот', 'Obyekt'],
+    objects: ['Объекты', 'Иншоотҳо', 'Obyektlar'],
+    objectType: ['Тип объекта', 'Навъи иншоот', 'Obyekt turi'],
+    apartment: ['Квартира', 'Хона дар бино', 'Kvartira'],
+    house: ['Частный дом', 'Хонаи шахсӣ', 'Xususiy uy'],
+    office: ['Офис', 'Идора', 'Ofis'],
+    shop: ['Магазин', 'Мағоза', 'Do‘kon'],
+    room: ['Помещение', 'Ҳуҷра', 'Xona'],
+    district: ['Район', 'Ноҳия', 'Tuman'],
+    address: ['Адрес', 'Нишонӣ', 'Manzil'],
+    client: ['Заказчик', 'Фармоишгар', 'Buyurtmachi'],
+    assignee: ['Ответственный', 'Масъул', 'Mas’ul'],
+    due: ['Срок оплаты', 'Муҳлати пардохт', 'To‘lov muddati'],
+    newProject: ['Добавить объект', 'Иловаи иншоот', 'Obyekt qo‘shish'],
     channel: ['Канал', 'Манбаъ', 'Kanal'],
     currency: ['Валюта', 'Асъор', 'Valyuta'],
     any: ['Все', 'Ҳама', 'Hammasi'],
@@ -34,6 +58,10 @@
     trend: ['Движение денег', 'Гардиши маблағ', 'Pul oqimi'],
     expenseMix: ['Расходы по категориям', 'Хароҷот аз рӯи гурӯҳ', 'Xarajatlar toifalar bo‘yicha'],
     plans: ['Факт и план', 'Натиҷа ва нақша', 'Natija va reja'],
+    periodRings: ['Период в показателях', 'Нишондиҳандаҳои давра', 'Davr ko‘rsatkichlari'],
+    settlement: ['Оплата принятых актов', 'Пардохти санадҳои қабулшуда', 'Qabul qilingan dalolatnomalar to‘lovi'],
+    paidAmount: ['Зачтено', 'Ба ҳисоб гирифта шуд', 'Hisobga olindi'],
+    acceptedAmount: ['По принятым актам', 'Аз рӯи санадҳои қабулшуда', 'Qabul qilingan dalolatnomalar bo‘yicha'],
     planIncome: ['План поступлений', 'Нақшаи воридот', 'Tushum rejasi'],
     planExpenses: ['План расходов', 'Нақшаи хароҷот', 'Xarajatlar rejasi'],
     noBase: ['Нет базы', 'Асоси ҳисоб нест', 'Hisoblash uchun asos yo‘q'],
@@ -161,7 +189,8 @@
 
   function mount(root, getData, saveRecord, getLanguage) {
     const formatLang = () => ({ru:'ru-RU',tg:'tg-TJ',uz:'uz-UZ'}[getLanguage()] || 'ru-RU');
-    const label = key => strings[key]?.[({ru:0,tg:1,uz:2}[getLanguage()] || 0)] || key;
+    const languageIndex = () => ({ru:0,tg:1,uz:2}[getLanguage()] || 0);
+    const label = key => strings[key]?.[languageIndex()] || key;
     const choices = values => values.map(([id, name]) => '<option value="' + encode(id) + '">' + encode(name) + '</option>').join('');
     const cls = (tag, key, body) => '<' + tag + ' class="' + key + '">' + body + '</' + tag + '>';
     const f = (value, currency, compact = false) => new Intl.NumberFormat(formatLang(), {
@@ -206,7 +235,6 @@
         const point = points.get(row.date) || [0,0];
         point[0] += metrics.money(row); point[1] += metrics.expense(row); points.set(row.date, point);
       });
-      if (!points.size) return empty();
       const activeDays = [...points.keys()];
       const graph = new Map(points);
       [range.from,range.to,...activeDays.flatMap(date => [iso(ms(date)-day),iso(ms(date)+day)])].forEach(date => {
@@ -222,19 +250,27 @@
         encode(dateText(date) + ' · ' + f(points.get(date)[0],currency) + ' · ' + f(points.get(date)[1],currency)) +
         '"><rect x="' + (x(date)-14) + '" y="0" width="28" height="135"/><circle cx="' + x(date) + '" cy="' + y(points.get(date)[0]) +
         '" r="4"/><circle class="report-cost-point" cx="' + x(date) + '" cy="' + y(points.get(date)[1]) + '" r="4"/></g>').join('');
-      return '<svg class="report-trend" viewBox="0 0 400 135" aria-label="' + label('trend') + '"><path class="report-gridline" d="M20 20H380M20 70H380M20 120H380"/><path class="report-income" d="' + path(0) + '"/><path class="report-cost" d="' + path(1) + '"/>' + targets + '</svg>' +
+      const shades = (index, id) => {
+        const base = y(0), first = values.length === 1 ? 20 : x(values[0][0]), last = values.length === 1 ? 380 : x(values.at(-1)[0]);
+        return '<path class="report-area" fill="url(#' + id + ')" d="' + path(index) + 'L' + last + ' ' + base + 'H' + first + 'Z"/>';
+      };
+      return '<svg class="report-trend" viewBox="0 0 400 135" aria-label="' + label('trend') + '"><defs>' +
+        '<linearGradient id="reportTrendIncome" x2="0" y2="1"><stop stop-color="#ffc674" stop-opacity=".36"/><stop offset="1" stop-color="#ffc674" stop-opacity=".025"/></linearGradient>' +
+        '<linearGradient id="reportTrendCost" x2="0" y2="1"><stop stop-color="#f38a7e" stop-opacity=".34"/><stop offset="1" stop-color="#f38a7e" stop-opacity=".025"/></linearGradient></defs>' +
+        '<path class="report-gridline" d="M20 20H380M20 70H380M20 120H380"/>' + shades(0,'reportTrendIncome') + shades(1,'reportTrendCost') +
+        '<path class="report-income" d="' + path(0) + '"/><path class="report-cost" d="' + path(1) + '"/>' + targets + '</svg>' +
         cls('div','report-axis', encode(dateText(range.from)) + ' · ' + currency + ' · ' + encode(dateText(range.to))) +
-        '<div class="report-actions">' + action('income', label('income'), encode(f(metrics.income,currency))) + action('expenses', label('expenses'), encode(f(metrics.expenses,currency))) + '</div>';
+        '<div class="report-actions report-legend">' + action('income', label('income'), encode(f(metrics.income,currency))) + action('expenses', label('expenses'), encode(f(metrics.expenses,currency))) + '</div>';
     }
 
     function render() {
       const data = getData(), range = rangeOf(), currency = filters.currency;
       const valid = Number.isFinite(ms(range.from)) && Number.isFinite(ms(range.to)) && range.from <= range.to;
-      root.innerHTML = '<header class="report-head"><div><h2>' + label('report') + '</h2><p id="reportPeriod"></p></div><button type="button" class="report-primary" id="reportAdd">' + label('add') + '</button></header>' +
-        '<div class="report-period">' + periodChoices.map(key => '<button type="button" data-period="' + key + '" aria-pressed="' + (period === key) + '">' + label(key) + '</button>').join('') + '</div>' +
+      root.innerHTML = '<header class="report-head"><div class="report-heading"><span class="report-emblem"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#icon-report"/></svg></span><div><h2>' + label('report') + '</h2><p id="reportPeriod"></p></div></div><button type="button" class="report-primary" id="reportAdd">' + label('add') + '</button></header>' +
+        '<div class="report-toolbar"><div class="report-period">' + periodChoices.map(key => '<button type="button" data-period="' + key + '" aria-pressed="' + (period === key) + '">' + label(key) + '</button>').join('') + '</div>' +
         (period === 'custom' ? '<div id="reportDates" class="report-filter-grid">' + input('from','date') + input('to','date') + '</div>' : '') +
         '<details class="report-filters"><summary>' + label('filters') + ' · ' + currency + '</summary><div class="report-filter-grid">' +
-        fields.map(key => select(key,optionFilters(key,data.records,data.objects))).join('') + '</div></details><div id="reportData"></div>';
+        fields.map(key => select(key,optionFilters(key,data.records,data.objects))).join('') + '</div></details></div><div id="reportData"></div>';
       fields.forEach(key => root.querySelector('[name="' + key + '"]').value = filters[key]);
       if (period === 'custom') ['from','to'].forEach(key => root.querySelector('[name="' + key + '"]').value = range[key]);
       root.querySelector('#reportPeriod').textContent = valid ? dateText(range.from) + ' — ' + dateText(range.to) + ' · ' + timeZone() : label('invalid');
@@ -255,12 +291,23 @@
           '</span><strong data-metric="' + key + '" title="' + encode(format(amount,key,false)) + '">' + encode(format(amount,key,true)) + '</strong><small>' +
           encode((delta > 0 ? '+' : '') + format(delta,key,true)) + '</small></button>';
       }).join('');
-      const rings = [['income','planIncome'],['expenses','planExpenses']].map(([actual,plan]) => {
-        const ratio = metrics[plan] ? Math.round(100 * metrics[actual] / metrics[plan]) : null;
+      const ring = (detail, caption, numerator, denominator, summary, modifier = '', flow = '') => {
+        const ratio = denominator > 0 ? Math.round(100 * numerator / denominator) : null;
         const message = ratio === null ? label('noBase') : n(ratio) + '%';
-        return '<div class="report-plan"><button type="button" data-detail="' + plan + '" class="report-ring" style="--ring-fill:' +
-          Math.max(0,Math.min(100,ratio || 0)) + '%">' + encode(message) + '</button><div>' + line(label(actual),f(metrics[actual],currency)) +
-          line(label('planValue'),f(metrics[plan],currency)) + (actual === 'expenses' && ratio > 100 ? cls('p','report-warn',label('overBudget')) : '') + '</div></div>';
+        return '<div class="report-ring-stat ' + modifier + '"><button type="button" data-detail="' + detail + '"' + flow +
+          ' class="report-ring" aria-label="' + encode(caption + ' · ' + message) + '" style="--ring-fill:' +
+          Math.max(0,Math.min(100,ratio || 0)) + '%">' + encode(message) + '</button><strong>' + encode(caption) + '</strong>' +
+          cls('small','report-muted',encode(summary)) + '</div>';
+      };
+      const planRings = ring('planIncome',label('income'),metrics.income,metrics.planIncome,f(metrics.income,currency,true) + ' / ' + f(metrics.planIncome,currency,true),'report-ring-gold') +
+        ring('planExpenses',label('expenses'),metrics.expenses,metrics.planExpenses,f(metrics.expenses,currency,true) + ' / ' + f(metrics.planExpenses,currency,true),
+          metrics.planExpenses && metrics.expenses > metrics.planExpenses ? 'report-ring-coral report-over' : 'report-ring-coral');
+      const acceptedAmount = sum(metrics.accepted,obj => obj.cents);
+      const paidAmount = sum(metrics.accepted,obj => Math.min(obj.cents,Math.max(0,obj.paid)));
+      const settlement = ring('settlement',label('paidAmount'),paidAmount,acceptedAmount,f(paidAmount,currency,true),'report-ring-green');
+      const periodRings = planRings + settlement + [['measure',0,1],['order',0,3],['accepted',1,2]].map(([key,flow,stage]) => {
+        const list = metrics.flows[flow];
+        return ring(key,label(key),list[stage],list[stage-1],n(list[stage]) + ' / ' + n(list[stage-1]),'report-ring-coral',' data-flow="' + flow + '"');
       }).join('');
       const funnels = metrics.flows.map((result,j) => block(j ? 'workFlow' : 'leadFlow',
         result.map((count,i) => '<button type="button" class="report-funnel" data-detail="' + stages[j][i] + '" data-flow="' + j + '" style="--bar-fill:' +
@@ -291,10 +338,12 @@
       const watch = data.watch;
       root.querySelector('#reportData').innerHTML = '<div class="report-kpis">' + keyMetrics + '</div>' +
         cls('p','report-muted',label('previous') + ' · ' + encode(dateText(previousRange.from) + ' — ' + dateText(previousRange.to))) +
-        '<div class="report-columns">' + block('trend',trend(metrics,range,currency),'report-wide') +
-        block('expenseMix',metrics.costs.map((amount,i) => '<button type="button" class="report-funnel" data-detail="' + categories[i] +
-          '" style="--bar-fill:' + (100*amount/scale) + '%"><span>' + label(categories[i]) + '</span><strong>' + encode(f(amount,currency)) + '</strong></button>').join('')) +
-        block('plans',rings) + funnels +
+        '<div class="report-overview">' + block('trend',trend(metrics,range,currency),'report-chart-card') +
+        block('expenseMix','<div class="report-bars">' + metrics.costs.map((amount,i) => '<button type="button" data-detail="' + categories[i] +
+          '" aria-label="' + encode(label(categories[i]) + ' · ' + f(amount,currency)) + '"><span class="report-bar-track"><i style="--bar-fill:' + (100*amount/scale) + '%"></i></span><span>' + label(categories[i]) + '</span><strong>' + encode(f(amount,currency,true)) + '</strong></button>').join('') + '</div>') +
+        block('settlement','<div class="report-settlement">' + settlement + '<div>' + line(label('acceptedAmount'),f(acceptedAmount,currency)) + line(label('debt'),f(metrics.debt,currency)) + '</div></div>') + '</div>' +
+        block('periodRings','<div class="report-rings">' + periodRings + '</div>' + (metrics.planExpenses && metrics.expenses > metrics.planExpenses ? cls('p','report-warn',label('overBudget')) : ''),'report-period-rings') +
+        '<div class="report-columns">' + funnels +
         block('net',line(label('net'),f(metrics.net,currency)) + line(label('excess'),f(metrics.excess,currency)) +
           '<div class="report-actions">' + ['partial','overdue','cancelled'].map(key => action(key,label(key),n(metrics[key].length))).join('') + '</div>') +
         block('teamReport',team) + block('channels',channels) + block('ai',line(label('checks'),watch?.checkedAt ?
@@ -330,24 +379,53 @@
       sheet.scrollTop = 0;
     }
 
+    function openObjects(id) {
+      const data = getData();
+      const objects = new Map();
+      data.records.forEach(row => { if (row.object && !objects.has(row.object)) objects.set(row.object,{...row,id:row.object}); });
+      data.objects.forEach(obj => objects.set(obj.id,obj));
+      const selected = objects.get(id);
+      const objectButton = (text, action, value = '') => '<button class="btn" type="button" data-' + action + '="' + encode(value) + '">' + encode(text) + '</button>';
+      if (!selected) {
+        const list = Array.from(objects.values(), obj => objectButton(obj.name, 'object', obj.id)).join('');
+        openSheet(label('objects'), '<div class="report-object-actions">' + objectButton(label('newProject'),'new-object') + '</div>' +
+          '<div class="report-object-list">' + (list || empty()) + '</div>');
+      } else {
+        const fields = ['objectType','city','district','address','client','assignee','team','channel','due'];
+        const info = fields.filter(key => selected[key]).map(key => line(label(key), key === 'objectType' ? label(selected[key]) : selected[key])).join('');
+        const rows = data.records.filter(row => row.object === id).sort((a,b) => b.date.localeCompare(a.date));
+        const log = rows.map(row => line(dateText(row.date) + ' · ' + label(row.kind), row.note ||
+          (row.cents ? f(row.kind === 'refund' ? -row.cents : row.cents,row.currency) : row.value ? n(row.value) + ' ' + row.unit : ''))).join('');
+        openSheet(encode(selected.name), '<div class="report-object-actions">' + objectButton(label('objects'),'back-objects') +
+          objectButton(label('add'),'add-object-event',id) + '</div>' + info + '<h3>' + label('journal') + '</h3>' + (log || empty()));
+      }
+      sheet.querySelectorAll('[data-object]').forEach(button => button.addEventListener('click', () => openObjects(button.dataset.object)));
+      sheet.querySelector('[data-back-objects]')?.addEventListener('click', () => openObjects());
+      sheet.querySelector('[data-new-object]')?.addEventListener('click', () => editor('', true));
+      sheet.querySelector('[data-add-object-event]')?.addEventListener('click', () => editor(id));
+    }
+
     function details(key, date, flow) {
       if (!current) return;
       const {metrics,currency} = current;
       const itemKinds = {income:['payment','refund'],expenses:['expense']};
-      const objectKey = ['debt','partial','overdue','active','cancelled'].includes(key);
+      const objectKey = ['debt','partial','overdue','active','cancelled','settlement'].includes(key);
       let entries = flow != null ? metrics.flowDetails[flow][stages[flow].indexOf(key)]
-        : objectKey ? (key === 'debt' ? metrics.accepted.filter(row => row.balance > 0) : metrics[key])
+        : objectKey ? (key === 'settlement' ? metrics.accepted : key === 'debt' ? metrics.accepted.filter(row => row.balance > 0) : metrics[key])
         : metrics.items.filter(row => date ? row.date === date && ['payment','refund','expense'].includes(row.kind)
            : key === 'allOperations' || (itemKinds[key] || [key]).includes(row.kind) || row.kind === 'expense' && key === row.category);
       entries = entries.slice().sort((a,b) => (b.date || b.accepted || '').localeCompare(a.date || a.accepted || ''));
-      openSheet(date ? dateText(date) : label(key), entries.map(row => {
+      const explanationKey = flow != null ? 'flow' : date ? 'day' : categories.includes(key) ? 'expenses' : key.startsWith('plan') ? 'plan' : key;
+      const guide = explanations[explanationKey]?.[languageIndex()];
+      const records = entries.map(row => {
         const name = row.name || current.names.get(row.object) || label(row.kind);
-        const amount = row.balance != null ? f(row.balance,currency) : row.cents ? f(row.kind === 'refund' ? -row.cents : row.cents,currency) : row.value ? n(row.value) + ' ' + (row.unit || '') : label(row.kind || key);
+        const amount = key === 'settlement' ? f(row.paid,currency) + ' / ' + f(row.cents,currency) : row.balance != null ? f(row.balance,currency) : row.cents ? f(row.kind === 'refund' ? -row.cents : row.cents,currency) : row.value ? n(row.value) + ' ' + (row.unit || '') : label(row.kind || key);
         return line(name + ' · ' + (row.date || row.accepted || ''),amount) + (row.note ? cls('p','report-muted',encode(row.note)) : '');
-      }).join('') || empty());
+      }).join('') || empty();
+      openSheet(date ? dateText(date) : label(key), (guide ? cls('p','report-explanation',encode(guide)) : '') + records);
     }
 
-    function editor() {
+    function editor(objectId = filters.object, newProject = false) {
       const data = getData();
       const ids = optionFilters('object',data.records,data.objects).slice(1);
       const eventId = crypto.randomUUID();
@@ -355,6 +433,8 @@
         select('type',kinds.map(key => [key,label(key)])) + input('date','date','required') +
         select('object',[['',label('noObject')],...ids]) + input('newObject','text','maxlength="100"') +
         select('country',[['RU','Россия'],['TJ','Тоҷикистон']]) + input('city','text','maxlength="80"') +
+        select('objectType',[['','—'],...objectTypes.map(key => [key,label(key)])]) + input('district','text','maxlength="80"') +
+        (newProject ? input('address','text','maxlength="150"') + input('client','text','maxlength="100"') + input('assignee','text','maxlength="100"') : '') +
         input('team','text','maxlength="80"') + input('channel','text','maxlength="80"') +
         input('amount','number','min="0.01" step="0.01" max="999999999"') +
         select('category',categories.map(key => [key,label(key)])) +
@@ -363,7 +443,8 @@
       const form = sheet.querySelector('#reportEditor'), elements = form.elements;
       elements.date.value = today();
       elements.country.value = filters.country || (filters.currency === 'TJS' ? 'TJ' : 'RU');
-      elements.object.value = filters.object;
+      elements.object.value = objectId;
+      if (newProject) elements.type.value = 'lead';
       const get = name => elements[name].value.trim();
       function linked() {
         const id = get('object');
@@ -381,6 +462,7 @@
         elements.unit.required = kind === 'quantity';
         elements.newObject.closest('label').hidden = Boolean(get('object'));
         elements.newObject.required = !get('object') && !['payment','refund','expense','planIncome','planExpenses'].includes(kind);
+        elements.objectType.closest('label').hidden = elements.district.closest('label').hidden = Boolean(get('object'));
       }
       form.addEventListener('change', event => {
         if (event.target.name === 'object') {
@@ -400,6 +482,8 @@
         const row = {
           id:eventId,kind,date:get('date'),country,currency:obj?.currency || (country === 'TJ' ? 'TJS' : 'RUB'),
           city:obj?.city || get('city'),team:obj?.team || get('team'),channel:obj?.channel || get('channel'),object:get('object') || (name ? 'object-' + eventId : ''),
+          objectType:obj?.objectType || get('objectType'),district:obj?.district || get('district'),
+          address:obj?.address || elements.address?.value.trim(),client:obj?.client || elements.client?.value.trim(),assignee:obj?.assignee || elements.assignee?.value.trim(),
           name:obj?.name || name,note:get('description'),category:kind === 'expense' ? get('category') : '',
           cents:kind === 'hours' || kind === 'quantity' ? 0 : Math.round(value*100),value,unit:get('unit')
         };
@@ -407,7 +491,8 @@
         if (!form.isConnected || !sheet.open) return;
         button.disabled = false;
         sheet.querySelector('#reportEditorStatus').textContent = label(saved ? 'saved' : 'failure');
-        if (saved) { sheet.close(); render(); }
+        if (saved && (newProject || objectId) && document.body.dataset.view !== 'report') openObjects(row.object);
+        else if (saved) { sheet.close(); render(); }
       });
     }
 
@@ -445,7 +530,7 @@
       root.querySelector('.report-filters').open = expanded;
       root.querySelector('[name="' + name + '"]')?.focus();
     });
-    return {render, reset() { filters = defaults(); period = 'week'; custom = null; redrawKey = ''; current = null; if (sheet?.open) sheet.close(); root.replaceChildren(); }};
+    return {render, openObjects, reset() { filters = defaults(); period = 'week'; custom = null; redrawKey = ''; current = null; if (sheet?.open) sheet.close(); root.replaceChildren(); }};
   }
 
   window.actReport = {calculate,mount};

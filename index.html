@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
-<link rel="stylesheet" href="report.css?v=25">
+<link rel="stylesheet" href="report.css?v=26">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Act Master</title>
@@ -724,9 +724,9 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
 </style>
 <script src="welcome.js" defer></script>
 <script src="vault.js"></script>
-<script src="locale.js?v=25"></script>
+<script src="locale.js?v=26"></script>
 <script src="agents.js?v=24"></script>
-<script src="report.js?v=25.1"></script>
+<script src="report.js?v=26"></script>
 </head>
 <body class="access-locked">
 <canvas id="welcomeScene" class="welcome-scene" aria-hidden="true"></canvas>
@@ -741,7 +741,8 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   <symbol id="icon-archive" viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9m-9 4h4"/></symbol>
   <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M9 3h6l6 6v6l-6 6H9l-6-6V9zM12 8.5l3 1.75v3.5L12 15.5l-3-1.75v-3.5z"/></symbol>
   <symbol id="icon-document" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></symbol>
-  <symbol id="icon-agents" viewBox="0 0 24 24"><path d="M10 3l1.8 4.7a2 2 0 0 0 1.2 1.2l4.7 1.8-4.7 1.8a2 2 0 0 0-1.2 1.2L10 18.4l-1.8-4.7A2 2 0 0 0 7 12.5l-4.7-1.8L7 8.9a2 2 0 0 0 1.2-1.2L10 3Zm8.3 13.2v5m-2.5-2.5h5M19.5 3v4m-2-2h4"/></symbol>
+  <symbol id="icon-agents" viewBox="0 0 24 24"><path d="M12 2.8 20 7.4v9.2L12 21.2l-8-4.6V7.4L12 2.8Z"/><path d="M12 8v2.2m4 4-2.2-1.1m-5.8 1.1 2.2-1.1"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="6.8" r="1"/><circle cx="17" cy="14.8" r="1"/><circle cx="7" cy="14.8" r="1"/></symbol>
+  <symbol id="icon-report" viewBox="0 0 24 24"><path d="M20.6 13.1a8.7 8.7 0 1 1-9.7-9.7v9.7h9.7Z"/><path d="M14.2 2.9v6.9h6.9a8.5 8.5 0 0 0-6.9-6.9Z"/><path d="m6.6 15 1.6-2 2.1 1.9 2.4-1.8"/></symbol>
   <symbol id="icon-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
 </svg>
 
@@ -804,6 +805,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   </nav>
   <section id="homeWork" class="home-work">
     <button type="button" class="btn" id="homeWorkButton">Клиенты и работа</button>
+    <button type="button" class="btn" id="homeObjectsButton" aria-haspopup="dialog">Объекты</button>
     <p class="hint" id="homeNextMeasure" hidden></p>
   </section>
   <section class="report" id="report"></section>
@@ -882,6 +884,8 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
           <div class="fld"><label for="f-country">Страна объекта</label><select id="f-country" data-key="country"><option value="RU">Россия · RUB</option><option value="TJ">Тоҷикистон · TJS</option></select></div>
           <div class="fld"><label for="f-doc-language">Язык документа</label><select id="f-doc-language" data-key="docLanguage"><option value="">Как в приложении</option><option value="ru">Русский</option><option value="tg">Тоҷикӣ</option><option value="uz">O‘zbekcha</option></select></div>
           <div class="fld"><label for="f-city">Город</label><input type="text" id="f-city" data-key="city" list="objectCities" autocapitalize="words" autocomplete="off" placeholder="Укажите свой город"><datalist id="objectCities"></datalist></div>
+          <div class="fld"><label for="f-object-type">Тип объекта</label><select id="f-object-type" data-key="objectType"><option value="">—</option><option value="apartment">Квартира</option><option value="house">Частный дом</option><option value="office">Офис</option><option value="shop">Магазин</option><option value="room">Помещение</option></select></div>
+          <div class="fld"><label for="f-district">Район</label><input type="text" id="f-district" data-key="district" maxlength="80"></div>
           <div class="fld"><label for="f-team">Команда</label><input type="text" id="f-team" data-key="team" maxlength="80"></div>
           <div class="fld"><label for="f-channel">Канал</label><input type="text" id="f-channel" data-key="channel" maxlength="80"></div>
           <div class="fld"><label for="f-due">Срок оплаты</label><input type="date" id="f-due" data-key="due"></div>
@@ -1007,13 +1011,13 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-document"/></svg>
     </button>
     <button class="nav-btn" type="button" id="navReport" data-nav="report" aria-label="Отчёт" title="Отчёт">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 16V11m6 5V5m6 11V8"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-report"/></svg>
     </button>
     <button class="nav-btn" type="button" id="navAgents" data-nav="agents" aria-label="ИИ" aria-describedby="agentNavStatus" title="ИИ">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-agents"/></svg>
     </button>
     <button class="nav-btn" type="button" id="navSettings" aria-haspopup="dialog" aria-expanded="false" aria-label="Настройки" title="Настройки">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h5m4 0h7M4 12h10m4 0h2M4 18h3m4 0h9"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-settings"/></svg>
     </button>
   </nav>
 </div>
@@ -1461,6 +1465,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
             year:'numeric', month:'2-digit', day:'2-digit'}).format(new Date(meta.confirmedAt)) : meta.date) : '';
       var totals = calc(act);
       return {id:act.id, name:meta.title || '№ ' + meta.number, country:country, city:meta.city, team:meta.team,
+        objectType:meta.objectType, district:meta.district, address:meta.address, client:meta.client, assignee:meta.worker,
         channel:meta.channel, due:meta.due, currency:cur(meta).code, accepted:accepted, cents:Math.max(0,Math.round((totals.total-totals.discount)*100))};
     });
     return {objects:objects, records:workspace.reportRecords, watch:workspace.agentWatch};
@@ -2120,6 +2125,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   $('navHome').addEventListener('click', openForm);
   $('navAgents').addEventListener('click', function () { setView('agents'); });
   $('homeWorkButton').addEventListener('click', function () { setView('agents'); });
+  $('homeObjectsButton').addEventListener('click', function () { reportPage.openObjects(); });
   $('btnAgents').addEventListener('click', function () {
     if (document.body.dataset.view === 'agents') openForm();
     else setView('agents');
