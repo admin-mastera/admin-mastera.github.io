@@ -131,7 +131,7 @@
       {object: obj.id, kind: 'accepted', date: obj.accepted},
       ...(obj.balance <= 0 ? [{object: obj.id, kind: 'paid', date: range.to}] : [])
     ]));
-    const flows = stages.map(flow => {
+    const flowDetails = stages.map(flow => {
       const cohort = new Map();
       throughEnd.filter(row => row.kind === flow[0] && row.object)
         .forEach(row => { if (!cohort.has(row.object) || row.date < cohort.get(row.object)) cohort.set(row.object, row.date); });
@@ -141,13 +141,14 @@
           const stamps = flowRows.filter(row => row.object === id && row.kind === kind && row.date >= date).map(row => row.date).sort();
           return stamps.length ? [[id, stamps[0]]] : [];
         }));
-        return candidates.size;
+        return [...candidates].map(([object, date]) => ({object, date, kind}));
       });
     });
     const active = [...objectStages.values()].filter(row => row.kind === 'active');
     const income = sum(selected, money), expenses = sum(selected, expense);
     return {
-      items: selected, income, expenses, net: income - expenses, accepted, active, flows,
+      items: selected, income, expenses, net: income - expenses, accepted, active, flowDetails,
+      flows: flowDetails.map(flow => flow.map(rows => rows.length)),
       debt: sum(accepted, obj => Math.max(0, obj.balance)), excess: sum(accepted, obj => Math.max(0, -obj.balance)),
       partial: accepted.filter(obj => obj.paid > 0 && obj.balance > 0),
       overdue: accepted.filter(obj => obj.balance > 0 && obj.due && obj.due < range.to),
@@ -241,7 +242,9 @@
       const span = ms(range.to) - ms(range.from) + day;
       const previousRange = {from:iso(ms(range.from)-span),to:iso(ms(range.from)-day)};
       const metrics = calculate(data.records,data.objects,range,filters), previous = calculate(data.records,data.objects,previousRange,filters);
-      current = {metrics, range, currency, objects:data.objects};
+      const names = new Map(data.records.filter(row => row.object && row.name).map(row => [row.object,row.name]));
+      data.objects.forEach(obj => names.set(obj.id,obj.name));
+      current = {metrics, range, currency, names};
       const metricsKeys = ['income','expenses','debt','active'];
       const value = (metric,key) => key === 'active' ? metric.active.length : metric[key];
       const format = (amount,key,short) => key === 'active' ? n(amount) : f(amount,currency,short);
@@ -260,7 +263,7 @@
           line(label('planValue'),f(metrics[plan],currency)) + (actual === 'expenses' && ratio > 100 ? cls('p','report-warn',label('overBudget')) : '') + '</div></div>';
       }).join('');
       const funnels = metrics.flows.map((result,j) => block(j ? 'workFlow' : 'leadFlow',
-        result.map((count,i) => '<button type="button" class="report-funnel" data-detail="' + stages[j][i] + '" style="--bar-fill:' +
+        result.map((count,i) => '<button type="button" class="report-funnel" data-detail="' + stages[j][i] + '" data-flow="' + j + '" style="--bar-fill:' +
           (result[0] ? Math.min(100,100*count/result[0]) : 0) + '%"><span>' + label(stages[j][i]) +
           '</span><strong>' + n(count) + ' · ' + (i && result[i-1] ? n(100*count/result[i-1]) + '%' : label('noBase')) + '</strong></button>').join(''))).join('');
       const groups = (key, fallback, draw) => {
@@ -300,7 +303,8 @@
           line(label('pending'),n(watch && !watch.checkedAt && !watch.error ? 1 : 0))) + '</div>' +
         '<footer class="report-actions"><button type="button" class="report-action" data-detail="allOperations">' + label('journal') + '</button>' +
         cls('p','report-muted',label('updated') + ' · ' + new Intl.DateTimeFormat(formatLang(), {timeZone:timeZone(),timeStyle:'short'}).format(new Date())) + '</footer>';
-      const signature = JSON.stringify([range,filters, metricsKeys.map(key => value(metrics,key))]);
+      const signature = JSON.stringify([range, filters, metrics.items.length, metrics.planIncome, metrics.planExpenses,
+        metrics.flows, metricsKeys.map(key => value(metrics,key))]);
       if (signature !== redrawKey && !matchMedia('(prefers-reduced-motion: reduce)').matches && document.body.dataset.motion !== 'off') {
         root.querySelector('#reportData').classList.add('report-enter');
         const start = performance.now();
@@ -326,17 +330,18 @@
       sheet.scrollTop = 0;
     }
 
-    function details(key, date) {
+    function details(key, date, flow) {
       if (!current) return;
       const {metrics,currency} = current;
       const itemKinds = {income:['payment','refund'],expenses:['expense']};
       const objectKey = ['debt','partial','overdue','active','cancelled'].includes(key);
-      let entries = objectKey ? (key === 'debt' ? metrics.accepted.filter(row => row.balance > 0) : metrics[key])
+      let entries = flow != null ? metrics.flowDetails[flow][stages[flow].indexOf(key)]
+        : objectKey ? (key === 'debt' ? metrics.accepted.filter(row => row.balance > 0) : metrics[key])
         : metrics.items.filter(row => date ? row.date === date && ['payment','refund','expense'].includes(row.kind)
            : key === 'allOperations' || (itemKinds[key] || [key]).includes(row.kind) || row.kind === 'expense' && key === row.category);
       entries = entries.slice().sort((a,b) => (b.date || b.accepted || '').localeCompare(a.date || a.accepted || ''));
       openSheet(date ? dateText(date) : label(key), entries.map(row => {
-        const name = row.name || current.objects.find(obj => obj.id === row.object)?.name || label(row.kind);
+        const name = row.name || current.names.get(row.object) || label(row.kind);
         const amount = row.balance != null ? f(row.balance,currency) : row.cents ? f(row.kind === 'refund' ? -row.cents : row.cents,currency) : row.value ? n(row.value) + ' ' + (row.unit || '') : label(row.kind || key);
         return line(name + ' · ' + (row.date || row.accepted || ''),amount) + (row.note ? cls('p','report-muted',encode(row.note)) : '');
       }).join('') || empty());
@@ -412,7 +417,7 @@
       const button = event.target.closest('button');
       if (!button) return;
       if (button.id === 'reportAdd') { editor(); return; }
-      if (button.dataset.detail) { details(button.dataset.detail); return; }
+      if (button.dataset.detail) { details(button.dataset.detail, undefined, button.dataset.flow); return; }
       if (button.dataset.period) {
         custom = rangeOf();
         period = button.dataset.period;
