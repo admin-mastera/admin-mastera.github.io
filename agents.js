@@ -45,6 +45,11 @@
     return normal(value).replace(/^(?:город|г\.?|шаҳри)\s+/u, '');
   }
 
+  function isRecent(date, now = Date.now()) {
+    const age = now - Date.parse(date);
+    return age >= 0 && age < 7 * 86400000;
+  }
+
   function knownCity(key) {
     const entry = cities.get(aliases.get(key) || key);
     if (!entry) return null;
@@ -150,11 +155,13 @@
     const large = project.test(description);
     if (role === 'projects' && !large) return null;
     if (role === 'workers' && !workers.test(title)) return null;
-    const score = (work && normal(title).includes(normal(work)) ? 2 : 0) + Number(large);
+    const match = Boolean(work && normal(title).includes(normal(work)));
     const salary = vacancy.salary_min > 0
       ? {min: Number(vacancy.salary_min), max: Number(vacancy.salary_max) || 0} : null;
+    const date = typeof vacancy['creation-date'] === 'string' ? vacancy['creation-date'] : '';
+    const score = Number(match) * 5 + Number(large) * 2 + Number(Boolean(salary)) + Number(isRecent(date));
     const compactAddress = [...new Set(address.split(',').map(part => part.trim()).filter(Boolean))].join(', ');
-    return {title, href, address: compactAddress, salary, large, score, date: vacancy['creation-date'] || ''};
+    return {title, href, address: compactAddress, salary, large, match, score, date};
   }
 
   async function vacancies(location, role, work, signal) {
@@ -196,5 +203,5 @@
     }
   }
 
-  window.actAgentSearch = {search, marketLinks, filterVersion};
+  window.actAgentSearch = {search, marketLinks, filterVersion, isRecent};
 })();

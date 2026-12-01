@@ -328,6 +328,10 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .7; }
   background: var(--surface-2);
   background: color-mix(in srgb, var(--accent) 19%, var(--surface));
 }
+#navAgents[data-new]::after {
+  content: ""; position: absolute; top: 9px; left: calc(50% + 9px); width: 9px; height: 9px;
+  border: 2px solid var(--surface); border-radius: 50%; background: var(--accent); pointer-events: none;
+}
 
 .toast {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(82px + env(safe-area-inset-bottom, 0px)); z-index: 30;
@@ -431,52 +435,47 @@ body:is([data-view="history"], [data-view="agents"]) :is(.layout, .banner, .bran
 body:not([data-view="history"]) .history { display: none; }
 body:not([data-view="agents"]) .agents { display: none; }
 .agents {
-  --agent-bg: #0b1422; --agent-ink: #ecf5ff; --agent-muted: #aabdd1; --agent-line: #304863;
-  --agent-blue: #80d6f8; --agent-gold: #ffcc79;
-  display: grid; gap: 16px; margin-bottom: 24px; padding: clamp(14px, 4vw, 26px);
-  border: 1px solid var(--agent-line); border-radius: 27px; color: var(--agent-ink);
-  background: radial-gradient(ellipse at 82% 0%, #163351, transparent 48%), var(--agent-bg);
+  display: grid; gap: 14px; margin-bottom: 24px;
 }
 .agents .h-head { flex-wrap: nowrap; }
-.agents .h-head .hint, .agent-form .hint { margin: 0; color: var(--agent-muted); }
-.agents .section-icon { background: #1c3852; color: var(--agent-blue); }
+.agents .h-head .hint, .agent-form .hint { margin: 0; color: var(--muted); }
 .agent-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .agent-flow li {
-  position: relative; display: grid; justify-items: center; align-content: center; min-height: 68px; gap: 4px;
-  border: 1px solid var(--agent-line); border-radius: 14px; background: #101e30;
-  color: var(--agent-muted); text-align: center; font-size: 12px; font-weight: 650;
+  position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; gap: 5px; padding: 4px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--surface);
+  color: var(--muted); text-align: center; font-size: 12px; font-weight: 650;
 }
-.agent-flow li + li::before { content: ""; position: absolute; top: 50%; left: -11px; width: 10px; border-top: 1px solid #517b97; }
-.agent-flow [aria-current="step"] { border-color: #5ba8cb; color: var(--agent-blue); box-shadow: inset 0 0 24px #28678d45; }
-.agent-flow [data-state="found"] { border-color: #a47b45; color: var(--agent-gold); box-shadow: inset 0 0 24px #b57e352d; }
-.agent-flow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.agent-flow li + li::before { content: ""; position: absolute; top: 50%; left: -11px; width: 10px; border-top: 1px solid var(--line); }
+.agent-flow [aria-current="step"] { border-color: var(--accent); color: var(--accent-ink); background: var(--surface-2); }
+.agent-flow svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .agent-form {
-  display: grid; gap: 12px; min-width: 0; padding: 15px;
-  border: 1px solid var(--agent-line); border-radius: 18px; background: #101c2d;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; padding: 15px;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--surface);
 }
-.agent-form .fld label { color: var(--agent-ink); }
-.agent-form :is(input[type="text"], select) { border-color: #405977; background-color: #0b1727; color: var(--agent-ink); color-scheme: dark; }
-.agent-form input::placeholder { color: var(--agent-muted); }
+.agent-form > :not(.fld), .agent-form > .fld:first-child { grid-column: 1 / -1; }
+@media (max-width: 440px) { .agent-form { grid-template-columns: minmax(0, 1fr); } }
 .agent-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.agent-actions .btn, .agent-card .btn { min-height: 44px; border-color: #496480; background: #16273c; color: var(--agent-ink); }
+.agent-actions .btn, .agent-card .btn { min-height: 44px; }
 .agent-actions .btn { max-width: 100%; white-space: normal; text-align: center; }
-.agent-actions .primary { flex: 1 1 auto; border-color: #ffcc79; background: var(--agent-gold); color: #231909; }
+.agent-actions .primary { flex: 1 1 auto; }
 .agent-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; scroll-margin-top: 12px; }
 .agent-results h3, .agent-card h4 { margin: 0; overflow-wrap: anywhere; }
-.agent-results p { margin: 0; color: var(--agent-muted); overflow-wrap: anywhere; }
+.agent-results p { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .agent-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; }
-.agent-card { display: grid; align-content: start; justify-items: start; gap: 7px; min-width: 0; border: 1px solid var(--agent-line); border-radius: 16px; padding: 13px; background: #102037; }
+.agent-card { display: grid; align-content: start; justify-items: start; gap: 8px; min-width: 0; border: 1px solid var(--line); border-radius: 18px; padding: 14px; background: var(--surface); box-shadow: var(--shadow); }
 .agent-card h4 { line-height: 1.28; }
-.agent-card .agent-source { color: var(--agent-blue); font-size: 12px; font-weight: 700; }
-.agent-attribution a { color: var(--agent-blue); }
+.agent-card .agent-source { color: var(--muted); font-size: 12px; font-weight: 700; }
+.agent-attribution a { color: var(--accent-ink); }
+.agent-reasons { display: flex; flex-wrap: wrap; gap: 5px; }
+.agent-reasons span { padding: 3px 7px; border-radius: 7px; background: var(--surface-2); font-size: 12px; color: var(--muted); }
 .agent-watch {
-  display: grid; gap: 8px; padding: 13px 15px; border: 1px solid var(--agent-line);
-  border-radius: 15px; background: #101e30;
+  display: grid; gap: 8px; padding: 13px 15px; border: 1px solid var(--line);
+  border-radius: 15px; background: var(--surface);
 }
 .agent-watch h3, .agent-watch p { margin: 0; }
-.agent-watch p { color: var(--agent-muted); overflow-wrap: anywhere; }
+.agent-watch p { color: var(--muted); overflow-wrap: anywhere; }
 .agent-watch .btn { justify-self: start; }
-.agent-card .agent-new { margin-inline-start: 6px; color: var(--agent-gold); }
+.agent-card .agent-new { margin-inline-start: 7px; color: var(--accent-ink); }
 #agentKnowledge { resize: vertical; }
 .knowledge-guide { display: grid; gap: 6px; }
 #knowledgeTitle { scroll-margin-top: 12px; }
@@ -705,8 +704,8 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
 </style>
 <script src="welcome.js" defer></script>
 <script src="vault.js"></script>
-<script src="locale.js?v=21"></script>
-<script src="agents.js?v=21"></script>
+<script src="locale.js?v=22"></script>
+<script src="agents.js?v=22"></script>
 </head>
 <body class="access-locked">
 <canvas id="welcomeScene" class="welcome-scene" aria-hidden="true"></canvas>
@@ -721,7 +720,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
   <symbol id="icon-archive" viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9m-9 4h4"/></symbol>
   <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M9 3h6l6 6v6l-6 6H9l-6-6V9zM12 8.5l3 1.75v3.5L12 15.5l-3-1.75v-3.5z"/></symbol>
   <symbol id="icon-document" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></symbol>
-  <symbol id="icon-agents" viewBox="0 0 24 24"><circle cx="9.5" cy="10.5" r="5.5"/><path d="m13.5 14.5 5 5M18.5 3v5m-2.5-2.5h5"/></symbol>
+  <symbol id="icon-agents" viewBox="0 0 24 24"><path d="M10 3l1.8 4.7a2 2 0 0 0 1.2 1.2l4.7 1.8-4.7 1.8a2 2 0 0 0-1.2 1.2L10 18.4l-1.8-4.7A2 2 0 0 0 7 12.5l-4.7-1.8L7 8.9a2 2 0 0 0 1.2-1.2L10 3Zm8.3 13.2v5m-2.5-2.5h5M19.5 3v4m-2-2h4"/></symbol>
   <symbol id="icon-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></symbol>
 </svg>
 
@@ -791,7 +790,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     </div>
     <ol class="agent-flow" id="agentFlow" aria-label="Этапы поиска">
       <li aria-current="step"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-document"/></svg>Запрос</li>
-      <li><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-agents"/></svg>Источники</li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m14.2 14.2 5 5"/></svg>Источники</li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h13M6 12h13M6 19h13M3 5h.1M3 12h.1M3 19h.1"/></svg>Подборка</li>
     </ol>
     <form class="agent-form" id="agentSearch">
@@ -819,7 +818,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       <div class="agent-actions"><button type="button" class="btn" id="showAgentWatchResults" hidden>Показать подборку</button></div>
     </section>
     <section class="agent-results" id="agentResults" aria-labelledby="agentResultsTitle" hidden>
-      <h3 id="agentResultsTitle" tabindex="-1">Результаты</h3>
+      <h3 id="agentResultsTitle" tabindex="-1">Подборка вакансий</h3>
       <p id="agentStatus" role="status"></p>
       <div class="agent-actions" id="agentMarketLinks" hidden></div>
       <div class="agent-list" id="agentList"></div>
@@ -964,7 +963,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     <button class="nav-btn" type="button" id="navArchive" data-nav="history" aria-label="Архив" title="Архив">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-archive"/></svg>
     </button>
-    <button class="nav-btn" type="button" id="navAgents" data-nav="agents" aria-label="Агенты" title="Агенты">
+    <button class="nav-btn" type="button" id="navAgents" data-nav="agents" aria-label="Агенты" aria-describedby="agentNavStatus" title="Агенты">
       <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-agents"/></svg>
     </button>
     <button class="nav-btn" type="button" id="navSettings" aria-haspopup="dialog" aria-expanded="false" aria-label="Настройки" title="Настройки">
@@ -972,6 +971,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     </button>
   </nav>
 </div>
+<span class="sr" id="agentNavStatus"></span>
 <div class="toast" id="toast" hidden></div>
 <dialog id="languagePanel" class="language-panel" aria-label="Язык">
   <button type="button" data-language="ru" lang="ru" aria-pressed="true">Русский</button>
@@ -1033,7 +1033,7 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       </details>
       <details name="knowledge-guide">
         <summary>Как агенты находят результаты</summary>
-        <p>Выберите город и тип работы. Для городов России приложение загружает вакансии с портала «Работа России» и проверяет город по адресу работы. В категории крупных объектов оно ищет в описании признаки стройки, например набор бригады или строительство жилого комплекса. Авито и Somon.tj открываются отдельными ссылками на выбранный город, если он доступен. Автопоиск проверяет подключённый источник каждые 15 минут, пока приложение активно.</p>
+        <p>Выберите город и тип работы. Для городов России приложение загружает вакансии с портала «Работа России» и проверяет адрес. Выше показываются совпадения по специальности, свежие объявления и вакансии с указанной оплатой. Авито и Somon.tj открываются отдельными ссылками на выбранный город. Автопоиск проверяет подключённый источник каждые 15 минут, пока приложение активно, и поднимает новые вакансии в начало списка.</p>
       </details>
     </div>
     <section class="knowledge-notes" aria-labelledby="knowledgeAiTitle">
@@ -2062,24 +2062,49 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
       attribution.append(t('Данные') + ' ', agentLink('https://trudvsem.ru/opendata/api', source), ' · ', agentLink('https://photon.komoot.io/', 'Photon'));
     }
     var payFormat = new Intl.NumberFormat(locale.language);
-    result.items.forEach(function (item) {
+    var watch = sameAgentQuery(query, workspace.agentWatch?.query) ? workspace.agentWatch : null;
+    var newIds = new Set(watch?.newIds);
+    var items = result.items.slice().sort(function (a, b) { return Number(newIds.has(b.href)) - Number(newIds.has(a.href)); });
+    items.forEach(function (item) {
       var card = document.createElement('article'), title = document.createElement('h4');
       var sourceLine = document.createElement('p'), detail = document.createElement('p');
+      var sourceLink = agentLink(item.href, t('Открыть источник'), true);
       card.className = 'agent-card';
       title.textContent = item.title;
       sourceLine.className = 'agent-source';
       sourceLine.textContent = source + ' · ' + t(item.large ? 'Строительный объект' : 'Вакансия');
-      if (sameAgentQuery(agentResultQuery, workspace.agentWatch?.query) && workspace.agentWatch.newIds.includes(item.href)) {
+      if (newIds.has(item.href)) {
         var badge = document.createElement('span');
         badge.className = 'agent-new';
         badge.textContent = t('Новое');
         sourceLine.append(badge);
+        sourceLink.addEventListener('click', function () {
+          if (workspace.agentWatch !== watch) return;
+          watch.newIds = watch.newIds.filter(function (id) { return id !== item.href; });
+          badge.remove();
+          renderAgentWatch();
+          writeProfile();
+        }, {once: true});
       }
       var pay = item.salary && (item.salary.max > item.salary.min
         ? payFormat.format(item.salary.min) + '–' + payFormat.format(item.salary.max)
         : t('от') + ' ' + payFormat.format(item.salary.min)) + ' ₽';
       detail.textContent = [item.address, item.salary ? pay : ''].filter(Boolean).join(' · ');
-      card.append(sourceLine, title, detail, agentLink(item.href, t('Открыть источник'), true));
+      card.append(sourceLine, title, detail);
+      var reasons = document.createElement('div');
+      reasons.className = 'agent-reasons';
+      [
+        [item.match, 'Специальность совпадает'],
+        [window.actAgentSearch.isRecent(item.date), 'За последние 7 дней'],
+        [item.salary, 'Указана оплата']
+      ].forEach(function (reason) {
+        if (!reason[0]) return;
+        var label = document.createElement('span');
+        label.textContent = t(reason[1]);
+        reasons.append(label);
+      });
+      if (reasons.childElementCount) card.append(reasons);
+      card.append(sourceLink);
       list.append(card);
     });
   }
@@ -2099,7 +2124,10 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
     var watch = workspace.agentWatch;
     $('toggleAgentWatch').textContent = t(watch ? 'Остановить автопоиск' : 'Включить автопоиск');
     $('agentWatch').hidden = !watch;
-    $('showAgentWatchResults').hidden = !watch?.result || agentResult === watch.result;
+    $('showAgentWatchResults').hidden = !watch?.result?.items.length;
+    var newCount = watch?.newIds.length || 0;
+    $('navAgents').toggleAttribute('data-new', newCount > 0);
+    $('agentNavStatus').textContent = newCount ? t('Новых результатов') + ' ' + newCount : '';
     if (!watch) {
       $('agentWatchCriteria').textContent = '';
       $('agentWatchStatus').textContent = '';
@@ -2160,7 +2188,8 @@ body[data-motion="off"] button:not(:disabled):active { transform: none; }
         : found?.unavailable ? 'Источник временно недоступен. Попробуйте ещё раз.' : '');
       if (!watch.error) {
         var ids = found.items.map(function (item) { return item.href; });
-        watch.newIds = watch.checkedAt ? ids.filter(function (id) { return !watch.seen.includes(id); }) : [];
+        var unread = new Set(watch.newIds), seen = new Set(watch.seen);
+        watch.newIds = watch.checkedAt ? ids.filter(function (id) { return unread.has(id) || !seen.has(id); }) : [];
         watch.seen = Array.from(new Set(ids.concat(watch.seen))).slice(0, 120);
         watch.result = found;
         watch.checkedAt = Date.now();
