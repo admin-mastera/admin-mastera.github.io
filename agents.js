@@ -108,6 +108,20 @@
 
   function marketLinks(location, role, term, language) {
     if (!location.slug) return [];
+    if (role === 'helpers' || role === 'developers') {
+      const query = term || (role === 'helpers' ? 'разнорабочий' : 'разработчик');
+      if (location.code === 'RU') {
+        const services = new URL('https://www.avito.ru/' + location.slug + '/predlozheniya_uslug');
+        services.searchParams.set('q', query);
+        return [{name:'Авито Услуги',href:services.href}];
+      }
+      if (location.code === 'TJ') {
+        const url = new URL('https://somon.tj/biznes-i-uslugi/' + location.slug + '/');
+        url.searchParams.set('q',query);
+        return [{name:'Somon.tj',href:url.href}];
+      }
+      return [];
+    }
     if (location.code === 'RU') {
       const url = new URL('https://www.avito.ru/' + location.slug + '/vakansii');
       const work = tradeTerms.get(normal(term)) || term;
@@ -209,11 +223,33 @@
     return [...unique.values()].sort((a, b) => b.score - a.score || b.date.localeCompare(a.date)).slice(0, 18);
   }
 
+  async function developerProfiles(location, trade, signal) {
+    const cities = {moskva:'Moscow', 'sankt-peterburg':'Saint Petersburg', dushanbe:'Dushanbe', hudzhand:'Khujand'};
+    const city = cities[location.slug] || location.name;
+    const safeTerm = trade.trim();
+    const language = /^[a-z][a-z0-9+#.-]{0,30}$/i.test(safeTerm) ? safeTerm : '';
+    const url = new URL('https://api.github.com/search/users');
+    if (safeTerm && !language) return [];
+    url.searchParams.set('q', 'type:user repos:>0 location:"' + city + '"' + (language ? ' language:"' + language + '"' : ''));
+    url.searchParams.set('per_page', '12');
+    const data = await fetchJson(url, signal);
+    return data.items.filter(user => /^[a-z0-9-]+$/i.test(user.login)).map(user => ({
+      title:user.login, href:'https://github.com/' + user.login, address:location.name
+    }));
+  }
+
   async function search(role, city, trade, signal, language) {
     const location = await locate(city, signal);
     if (!location) return {location, items: [], links: []};
     const work = tradeTerms.get(normal(trade)) || trade;
     const links = marketLinks(location, role, work, language);
+    if (role === 'developers' && ['RU','TJ'].includes(location.code)) {
+      const result = {location, items:[], links, candidates:true, source:'github', filterVersion};
+      try { result.items = await developerProfiles(location, work, signal); }
+      catch (error) { if (signal.aborted) throw error; result.unavailable = true; }
+      return result;
+    }
+    if (role === 'helpers' || role === 'developers') return {location,items:[],links,source:null,candidates:true};
     if (location.code !== 'RU') return {location, items: [], links, source: null};
     try {
       return {location, items: await vacancies(location, role, work, signal), links, source: 'trudvsem', filterVersion};

@@ -307,8 +307,10 @@
         const ratio = denominator > 0 ? Math.round(100 * numerator / denominator) : null;
         const message = ratio === null ? label(unavailable) : n(ratio) + '%';
         return '<div class="report-ring-stat ' + modifier + '"><button type="button" data-detail="' + detail + '"' + flow +
-          ' class="report-ring" aria-label="' + encode(caption + ' · ' + message) + '" style="--ring-fill:' +
-          Math.max(0,Math.min(100,ratio || 0)) + '%">' + (ratio === null ? '<span class="report-ring-empty" aria-hidden="true"></span>' : encode(message)) +
+          ' class="report-ring" aria-label="' + encode(caption + ' · ' + message) + '">' +
+          '<svg viewBox="0 0 72 72" aria-hidden="true"><circle class="ring-track" cx="36" cy="36" r="31"/>' +
+          (ratio > 0 ? '<circle class="ring-progress" cx="36" cy="36" r="31" pathLength="100" stroke-dasharray="' + Math.min(100,ratio) + ' 100"/>' : '') + '</svg>' +
+          (ratio === null ? '<span class="report-ring-empty" aria-hidden="true"></span>' : encode(message)) +
           '</button><strong>' + encode(caption) + '</strong>' + cls('small','report-muted',encode(ratio === null ? message : summary)) + '</div>';
       };
       const planRings = ring('planIncome',label('income'),metrics.income,metrics.planIncome,metrics.planIncome ? f(metrics.income,currency,true) + ' / ' + f(metrics.planIncome,currency,true) : f(metrics.income,currency,true),'noPlan') +
@@ -358,7 +360,7 @@
           '</strong><span class="report-bar-track"><i style="--bar-fill:' + (metrics.expenses ? 100*amount/metrics.expenses : 0) + '%"></i></span></button>').join('') + '</div>') +
         block('settlement','<div class="report-settlement">' + settlement + '<div>' + line(label('acceptedAmount'),f(acceptedAmount,currency)) + line(label('debt'),f(metrics.debt,currency)) + '</div></div>') + '</div>' +
         block('periodRings','<div class="report-rings">' + periodRings + '</div>' + (metrics.planExpenses && metrics.expenses > metrics.planExpenses ? cls('p','report-warn',label('overBudget')) : ''),'report-period-rings') +
-        '<div class="report-columns">' + funnels +
+        '<div class="report-columns"><div class="combined-funnels">' + funnels + '</div>' +
         block('net',cls('strong','report-net' + (metrics.net < 0 ? ' report-warn' : ''),encode(f(metrics.net,currency))) + line(label('excess'),f(metrics.excess,currency)) +
           '<div class="report-actions">' + ['partial','overdue','cancelled'].map(key => action(key,label(key),n(metrics[key].length))).join('') + '</div>') +
         block('teamReport',team) + block('channels',channels) + block('ai',line(label('checks'),watch?.checkedAt ?

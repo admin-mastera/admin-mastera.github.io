@@ -59,7 +59,7 @@
 .report-ring-stat { display: grid; align-content: start; justify-items: center; text-align: center; gap: 4px; min-width: 0; font-size: 12px; overflow-wrap: anywhere; }
 .report-ring-stat button { --ring-color: var(--accent); }
 .report-over button { --ring-color: #ff9887; }
-.report button.report-ring { display: grid; place-items: center; width: 67px; min-height: 67px; aspect-ratio: 1; padding: 10px; border: 0; border-radius: 50%; background: radial-gradient(circle closest-side,var(--report-surface) 76%,transparent 79%), conic-gradient(var(--ring-color) var(--ring-fill),#414559 0); font-size: 11px; font-weight: 780; line-height: 1.1; overflow-wrap: anywhere; text-align: center; }
+.report button.report-ring { display: grid; place-items: center; width: 67px; min-height: 67px; aspect-ratio: 1; padding: 10px; border: 0; border-radius: 50%; position: relative; background: var(--report-surface); font-size: 11px; font-weight: 780; line-height: 1.1; overflow-wrap: anywhere; text-align: center; }
 .report-ring-empty { width: 7px; height: 7px; border: 1px solid var(--report-secondary); border-radius: 50%; opacity: .6; }
 .report-legend { gap: 5px; }
 .report-legend .report-action { min-height: 44px; padding-inline: 7px; font-size: 11px; }
@@ -77,9 +77,13 @@
 .report-group + .report-group { border-top: 1px solid #3c414a; padding-top: 7px; margin-top: 7px; }
 .report-enter { animation: report-in .22s ease-out; }
 @keyframes report-in { from { opacity: .6; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-@property --ring-fill { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
-.report-enter .report-ring { animation: report-ring-in .48s ease-out; }
-@keyframes report-ring-in { from { --ring-fill: 0%; } }
+.report-ring svg { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke-width:5; transform:rotate(-90deg); pointer-events:none; }
+.report-ring .ring-track { stroke:#414559; }
+.report-ring .ring-progress { stroke:var(--ring-color); stroke-linecap:round; }
+@media (prefers-reduced-motion:no-preference) {
+  body:not([data-motion="off"]) .report-enter .ring-progress { animation:ring-arrive .55s ease-out both; }
+}
+@keyframes ring-arrive { from { stroke-dashoffset:100; opacity:0; } to { stroke-dashoffset:0; opacity:1; } }
 .report-sheet .report-muted { color: var(--muted); }
 .report-sheet .report-line + .report-line { border-top: 1px solid var(--line); }
 .report-sheet #reportEditorStatus { grid-column: 1 / -1; }
@@ -147,3 +151,20 @@ body[data-motion="off"] :is(.report-sheet[open],#agents .agent-flow[data-running
   body:not([data-motion="off"]) :is(.report button,.report-block,#agents button,#agents .agent-card,.nav-btn) { transition: none; }
   body:not([data-motion="off"]) :is(.report button,#agents button,.nav-btn):not(:disabled):active { transform: none; }
 }
+
+.combined-funnels {grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;background:var(--report-surface);border:1px solid var(--report-stroke);border-radius:14px}
+.combined-funnels .report-block {border:0;padding:4px}
+.combined-funnels .report-funnel {min-height:40px}
+body.access-locked[data-accent="coral"] {--welcome-gold:rgba(255,105,78,.42);--welcome-edge:rgba(179,76,54,.65)}
+@media(max-width:700px){#bar .nav-btn svg{width:31px;height:31px}.combined-funnels{grid-template-columns:1fr}}
+@media(min-height:680px){#accessForm{margin-top:clamp(30px,8vh,88px)}}
+body.access-locked[data-accent="coral"] #accessSubmit {background:linear-gradient(155deg,#ff987a,#ff745d);color:#241016}
+.agent-map { padding:18px 8px 8px; border-radius:16px; background:radial-gradient(ellipse at top,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%),var(--surface); }
+.agent-map-hub { display:flex; width:fit-content; gap:8px; align-items:center; margin:auto; padding:9px 14px; color:var(--fg); border:1px solid var(--accent); border-radius:13px; font-size:14px; }
+.agent-map-hub svg { width:19px; height:19px; color:var(--accent-ink); }
+.agent-map-lines { display:block; width:100%; height:36px; fill:none; stroke:var(--accent-ink); stroke-width:1.5; stroke-dasharray:4 5; }
+#agents .agent-map .agent-flow li::before { display:none; }
+@media(prefers-reduced-motion:no-preference) {
+ body:not([data-motion="off"]) .agent-map[data-running] .agent-map-lines path { animation:agent-wire .7s linear infinite; }
+}
+@keyframes agent-wire { to { stroke-dashoffset:-18; } }
